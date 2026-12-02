@@ -123,6 +123,7 @@ pub fn base_context(state: &AppState, active_path: &str) -> Context {
     ctx.insert("profile", &state.profile);
     ctx.insert("features", &state.profile.features);
     ctx.insert("active_path", active_path);
+    ctx.insert("has_privacy_page", &false);
     ctx.insert("robots", "");
     ctx.insert("json_ld", "");
     ctx.insert("og_type", "website");
@@ -133,7 +134,25 @@ pub fn base_context(state: &AppState, active_path: &str) -> Context {
     ctx
 }
 
-pub fn render_template(
+async fn public_context(state: &AppState, active_path: &str) -> Context {
+    let mut ctx = base_context(state, active_path);
+    let has_privacy_page = match sqlx::query_scalar::<_, bool>(
+        "SELECT EXISTS(SELECT 1 FROM contents WHERE kind = 'page' AND slug = 'privacy' AND status = 'published')",
+    )
+    .fetch_one(&state.pool)
+    .await
+    {
+        Ok(exists) => exists,
+        Err(err) => {
+            tracing::error!(error = %err, "Failed checking whether the privacy page is published");
+            false
+        }
+    };
+    ctx.insert("has_privacy_page", &has_privacy_page);
+    ctx
+}
+
+fn render_template(
     state: &AppState,
     template: &str,
     ctx: &Context,
@@ -211,7 +230,7 @@ pub async fn home_handler(State(state): State<Arc<AppState>>) -> Response {
         }
     ]));
 
-    let mut ctx = base_context(&state, "/");
+    let mut ctx = public_context(&state, "/").await;
     ctx.insert("page_title", &state.profile.home_title);
     ctx.insert("meta_description", &state.profile.home_description);
     ctx.insert("canonical_url", &state.config.absolute_url("/"));
@@ -235,7 +254,7 @@ pub async fn about_handler(State(state): State<Arc<AppState>>) -> Response {
         }
     }));
 
-    let mut ctx = base_context(&state, "/about");
+    let mut ctx = public_context(&state, "/about").await;
     ctx.insert("page_title", &about_title);
     ctx.insert("meta_description", &state.profile.about_description);
     ctx.insert("canonical_url", &state.config.absolute_url("/about"));
@@ -260,7 +279,7 @@ pub async fn blog_index_handler(State(state): State<Arc<AppState>>) -> Response 
         }
     };
 
-    let mut ctx = base_context(&state, "/blog");
+    let mut ctx = public_context(&state, "/blog").await;
     ctx.insert("page_title", &state.profile.page_title("Blog"));
     ctx.insert(
         "meta_description",
@@ -285,10 +304,10 @@ pub async fn blog_post_handler(
         }
     };
 
-    render_blog_post_response(&state, &post, false)
+    render_blog_post_response(&state, &post, false).await
 }
 
-pub fn render_blog_post_response(
+pub async fn render_blog_post_response(
     state: &AppState,
     post: &ContentRow,
     is_preview: bool,
@@ -344,7 +363,7 @@ pub fn render_blog_post_response(
         .and_then(extract_youtube_id)
         .map(|id| format!("https://www.youtube-nocookie.com/embed/{id}"));
 
-    let mut ctx = base_context(state, "/blog");
+    let mut ctx = public_context(state, "/blog").await;
     ctx.insert("page_title", &state.profile.page_title(&post.title));
     ctx.insert("meta_description", &description);
     ctx.insert("canonical_url", &canonical);
@@ -396,7 +415,7 @@ pub async fn standalone_page_handler(
             )
         });
 
-    let mut ctx = base_context(&state, &format!("/{}", page.slug));
+    let mut ctx = public_context(&state, &format!("/{}", page.slug)).await;
     ctx.insert("page_title", &state.profile.page_title(&page.title));
     ctx.insert("meta_description", &description);
     ctx.insert("canonical_url", &canonical);
@@ -480,7 +499,7 @@ pub async fn books_handler(
         "all"
     };
 
-    let mut ctx = base_context(&state, "/books");
+    let mut ctx = public_context(&state, "/books").await;
     ctx.insert("page_title", &state.profile.page_title("Books"));
     ctx.insert("meta_description", "Take a stroll through my bookshelf.");
     ctx.insert("canonical_url", &state.config.absolute_url("/books"));
@@ -531,7 +550,7 @@ pub async fn tools_handler(
         })
         .unwrap_or(default_tab);
 
-    let mut ctx = base_context(&state, "/tools");
+    let mut ctx = public_context(&state, "/tools").await;
     ctx.insert("page_title", &state.profile.page_title("Tools"));
     ctx.insert(
         "meta_description",
@@ -559,7 +578,7 @@ pub async fn bookmarks_handler(State(state): State<Arc<AppState>>) -> Response {
     let now = reference_now_utc();
     let bookmarks = map_bookmarks(&rows, |d| format_timeago(d, now));
 
-    let mut ctx = base_context(&state, "/bookmarks");
+    let mut ctx = public_context(&state, "/bookmarks").await;
     ctx.insert("page_title", &state.profile.page_title("Bookmarks"));
     ctx.insert("meta_description", "Discoveries from the World Wide Web.");
     ctx.insert("canonical_url", &state.config.absolute_url("/bookmarks"));
@@ -582,7 +601,7 @@ pub async fn photos_handler(State(state): State<Arc<AppState>>) -> Response {
 
     let trips = group_photos_by_trip(&rows);
 
-    let mut ctx = base_context(&state, "/photos");
+    let mut ctx = public_context(&state, "/photos").await;
     ctx.insert("page_title", &state.profile.page_title("Photos"));
     ctx.insert("meta_description", "Photographs from trips.");
     ctx.insert("canonical_url", &state.config.absolute_url("/photos"));
@@ -600,7 +619,7 @@ pub async fn newsletter_handler(State(state): State<Arc<AppState>>) -> Response 
         .filter(|v| !v.trim().is_empty())
         .unwrap_or_else(|| state.profile.newsletter_preview_url.clone());
 
-    let mut ctx = base_context(&state, "/newsletter");
+    let mut ctx = public_context(&state, "/newsletter").await;
     ctx.insert("page_title", &state.profile.page_title("Newsletter"));
     ctx.insert(
         "meta_description",

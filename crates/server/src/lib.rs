@@ -85,7 +85,11 @@ impl AppState {
             .filter(|v| !v.trim().is_empty())
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|| config.data_dir.join("site.json"));
-        let profile = SiteProfile::load(&profile_path)?;
+        let mut profile = SiteProfile::load(&profile_path)?;
+        if profile.features.newsletter && config.buttondown_api_key.is_none() {
+            tracing::info!("Newsletter disabled until BUTTONDOWN_API_KEY is configured");
+            profile.features.newsletter = false;
+        }
 
         let exp_path = config.data_dir.join("experience.json");
         let experience: ExperienceFile = serde_json::from_str(

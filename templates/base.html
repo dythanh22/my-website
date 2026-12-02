@@ -106,7 +106,9 @@
         </a>
         {% endfor %}
       </div>
+      {% if has_privacy_page %}
       <a class="footer-link" href="/privacy">Privacy</a>
+      {% endif %}
     </div>
   </footer>
 
@@ -130,7 +132,9 @@
       {% if features.bookmarks %}<a class="drawer-link" href="/bookmarks">Bookmarks</a>{% endif %}
       {% if features.tools %}<a class="drawer-link" href="/tools">Tools</a>{% endif %}
       {% if features.photos %}<a class="drawer-link" href="/photos">Photos</a>{% endif %}
+      {% if has_privacy_page %}
       <a class="drawer-link" href="/privacy">Privacy</a>
+      {% endif %}
       {% if profile.contact_email != "" %}<a class="drawer-link" href="mailto:{{ profile.contact_email }}">Contact</a>{% endif %}
     </div>
     <div class="drawer-socials" aria-label="Social links">

@@ -1784,7 +1784,7 @@ pub async fn admin_preview_blog_get(
         Err(_) => return no_store(render_error_page(&state, StatusCode::INTERNAL_SERVER_ERROR)),
     };
 
-    no_store(render_blog_post_response(&state, &post, true))
+    no_store(render_blog_post_response(&state, &post, true).await)
 }
 
 pub async fn admin_suggestions_get(
