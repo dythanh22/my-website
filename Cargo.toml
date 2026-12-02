@@ -1,0 +1,43 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/server",
+]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+rust-version = "1.99"
+
+[workspace.dependencies]
+ammonia = "4.1"
+anyhow = "1.0"
+argon2 = "0.5"
+axum = { version = "0.8", features = ["macros", "multipart"] }
+base64 = "0.22"
+chacha20poly1305 = "0.10"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.5", features = ["derive"] }
+hex = "0.4"
+image = { version = "0.25.8", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+img-parts = "0.4"
+kamadak-exif = "0.6"
+pulldown-cmark = "0.13"
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+resvg = "0.45"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "migrate"] }
+subtle = "2.6"
+syntect = { version = "5.2", default-features = false, features = ["default-fancy"] }
+tera = "1.20"
+tokio = { version = "1.47", features = ["rt-multi-thread", "macros", "signal", "fs"] }
+totp-rs = { version = "5.7", features = ["gen_secret"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["compression-gzip", "compression-br", "fs", "trace", "timeout", "set-header"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2.5"
+uuid = { version = "1.18", features = ["v4"] }
