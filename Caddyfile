@@ -1,0 +1,7 @@
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	reverse_proxy app:3100 {
+		header_up X-Real-IP {remote_host}
+	}
+}
