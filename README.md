@@ -14,6 +14,14 @@ cargo run --locked -- serve
 
 Mặc định server lắng nghe tại `http://127.0.0.1:3100` và `SITE_URL` cũng tự lấy theo `http://<HOST>:<PORT>`. Khi triển khai công khai, hãy đặt rõ `SITE_URL=https://tenmiencuaban.com`.
 
+## Quản trị nội dung
+
+Đăng nhập tại `/admin` để viết bài, tạo trang độc lập và quản lý Books, Bookmarks, Tools, Photos.
+Dùng **New page** để tạo trang như `/privacy`, xem trước bản nháp và xuất bản. Trang có nội dung nhập dạng khối phức tạp giữ nguyên phần thân khi chỉnh thông tin.
+Trong từng danh mục, chọn **Add** để thêm hoặc **Edit** để sửa và xóa. Với Photos, tải ảnh lên hoặc nhập URL HTTPS rồi chọn tên chuyến đi. Với Bookmarks, bỏ chọn **Show on Bookmarks** để ẩn mà vẫn giữ bản ghi.
+
+Admin ghi vào SQLite và thư mục media đang chạy. Lệnh import dành cho nhập hàng loạt: mặc định bỏ qua bản ghi đã có cùng `source_id`. Chỉ thêm `--overwrite-existing` khi muốn ghi đè bằng dữ liệu trong fixture. Import lại vẫn tạo mục đã xóa nếu mục đó còn trong fixture. Hồ sơ và ảnh đại diện vẫn nằm trong `personal-release/`.
+
 ## Local Quickstart
 
 ```bash

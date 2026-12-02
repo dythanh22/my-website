@@ -253,6 +253,16 @@ pub async fn import_fixtures(
     source_media_dir: &Path,
     dest_media_dir: &Path,
 ) -> anyhow::Result<ImportReport> {
+    import_with_overwrite(pool, fixtures_path, source_media_dir, dest_media_dir, true).await
+}
+
+pub async fn import_with_overwrite(
+    pool: &SqlitePool,
+    fixtures_path: &Path,
+    source_media_dir: &Path,
+    dest_media_dir: &Path,
+    overwrite_existing: bool,
+) -> anyhow::Result<ImportReport> {
     let raw = fs::read_to_string(fixtures_path)
         .with_context(|| format!("Failed to read fixtures at {}", fixtures_path.display()))?;
     let fixture: FixtureFile = serde_json::from_str(&raw)
@@ -443,6 +453,16 @@ pub async fn import_fixtures(
         media_tint_by_name.insert(m.name.clone(), m.dominant_tint.clone());
     }
 
+    let mut report = ImportReport {
+        media_upserted: staged.len(),
+        posts_upserted: 0,
+        pages_upserted: 0,
+        books_upserted: 0,
+        tools_upserted: 0,
+        bookmarks_upserted: 0,
+        photos_upserted: 0,
+    };
+
     for post in &fixture.posts {
         let status = if post.status.eq_ignore_ascii_case("published") {
             "published"
@@ -463,7 +483,7 @@ pub async fn import_fixtures(
             .and_then(|n| media_id_by_name.get(n))
             .cloned();
 
-        sqlx::query(
+        report.posts_upserted += sqlx::query(
             r#"
             INSERT INTO contents (
                 id, kind, slug, title, description, status, published_at, modified_at,
@@ -484,6 +504,7 @@ pub async fn import_fixtures(
                 social_media_id = excluded.social_media_id,
                 body_blocks_json = excluded.body_blocks_json,
                 body_html = excluded.body_html
+            WHERE ?
             "#,
         )
         .bind(&post.id)
@@ -501,8 +522,10 @@ pub async fn import_fixtures(
         .bind(&post.id)
         .bind(&blocks_json)
         .bind(&body_html)
+        .bind(overwrite_existing)
         .execute(&mut *tx)
-        .await?;
+        .await?
+        .rows_affected() as usize;
     }
 
     for page in &fixture.pages {
@@ -515,7 +538,7 @@ pub async fn import_fixtures(
         let blocks_json = serde_json::to_string(&page.blocks)?;
         let body_html = render_blocks_html(&page.blocks, &media_meta_by_name);
 
-        sqlx::query(
+        report.pages_upserted += sqlx::query(
             r#"
             INSERT INTO contents (
                 id, kind, slug, title, description, status, published_at, modified_at,
@@ -530,6 +553,7 @@ pub async fn import_fixtures(
                 show_navigation = excluded.show_navigation,
                 body_blocks_json = excluded.body_blocks_json,
                 body_html = excluded.body_html
+            WHERE ?
             "#,
         )
         .bind(&page.id)
@@ -541,8 +565,10 @@ pub async fn import_fixtures(
         .bind(&page.id)
         .bind(&blocks_json)
         .bind(&body_html)
+        .bind(overwrite_existing)
         .execute(&mut *tx)
-        .await?;
+        .await?
+        .rows_affected() as usize;
     }
 
     for book in &fixture.books {
@@ -552,7 +578,7 @@ pub async fn import_fixtures(
             .and_then(|n| media_id_by_name.get(n))
             .cloned();
 
-        sqlx::query(
+        report.books_upserted += sqlx::query(
             r#"
             INSERT INTO books (
                 id, title, author, rating, is_favorite, is_read, date_read,
@@ -567,6 +593,7 @@ pub async fn import_fixtures(
                 date_read = excluded.date_read,
                 cover_media_id = excluded.cover_media_id,
                 external_cover_url = excluded.external_cover_url
+            WHERE ?
             "#,
         )
         .bind(&book.id)
@@ -579,8 +606,10 @@ pub async fn import_fixtures(
         .bind(&cover_media_id)
         .bind(&book.external_cover_url)
         .bind(&book.id)
+        .bind(overwrite_existing)
         .execute(&mut *tx)
-        .await?;
+        .await?
+        .rows_affected() as usize;
     }
 
     for tool in &fixture.tools {
@@ -595,7 +624,7 @@ pub async fn import_fixtures(
             .and_then(|n| media_tint_by_name.get(n).cloned())
             .flatten();
 
-        sqlx::query(
+        report.tools_upserted += sqlx::query(
             r#"
             INSERT INTO tools (
                 id, public_record_id, public_file_id, name, description, platform,
@@ -613,6 +642,7 @@ pub async fn import_fixtures(
                 icon_media_id = excluded.icon_media_id,
                 external_icon_url = excluded.external_icon_url,
                 icon_tint = excluded.icon_tint
+            WHERE ?
             "#,
         )
         .bind(&tool.record_id)
@@ -628,8 +658,10 @@ pub async fn import_fixtures(
         .bind(&tool.external_icon_url)
         .bind(&icon_tint)
         .bind(&tool.record_id)
+        .bind(overwrite_existing)
         .execute(&mut *tx)
-        .await?;
+        .await?
+        .rows_affected() as usize;
     }
 
     for bm in &fixture.bookmarks {
@@ -640,7 +672,7 @@ pub async fn import_fixtures(
             .cloned();
         let source_id = format!("raindrop-{}", bm.id);
 
-        sqlx::query(
+        report.bookmarks_upserted += sqlx::query(
             r#"
             INSERT INTO bookmarks (
                 id, title, excerpt, link, bookmark_type, cover_media_id, cover_url,
@@ -655,6 +687,7 @@ pub async fn import_fixtures(
                 cover_url = excluded.cover_url,
                 created_at = excluded.created_at,
                 is_important = excluded.is_important
+            WHERE ?
             "#,
         )
         .bind(&source_id)
@@ -667,8 +700,10 @@ pub async fn import_fixtures(
         .bind(&bm.created)
         .bind(if bm.important { 1 } else { 0 })
         .bind(&source_id)
+        .bind(overwrite_existing)
         .execute(&mut *tx)
-        .await?;
+        .await?
+        .rows_affected() as usize;
     }
 
     for photo in &fixture.photos {
@@ -686,7 +721,7 @@ pub async fn import_fixtures(
         let width = photo.width.or(meta_w);
         let height = photo.height.or(meta_h);
 
-        sqlx::query(
+        report.photos_upserted += sqlx::query(
             r#"
             INSERT INTO photos (
                 id, trip_name, media_id, external_url, width, height, caption, taken_at, source_id
@@ -699,6 +734,7 @@ pub async fn import_fixtures(
                 height = excluded.height,
                 caption = excluded.caption,
                 taken_at = excluded.taken_at
+            WHERE ?
             "#,
         )
         .bind(&photo.id)
@@ -710,19 +746,13 @@ pub async fn import_fixtures(
         .bind(&photo.caption)
         .bind(&photo.date)
         .bind(&photo.id)
+        .bind(overwrite_existing)
         .execute(&mut *tx)
-        .await?;
+        .await?
+        .rows_affected() as usize;
     }
 
     tx.commit().await?;
 
-    Ok(ImportReport {
-        media_upserted: staged.len(),
-        posts_upserted: fixture.posts.len(),
-        pages_upserted: fixture.pages.len(),
-        books_upserted: fixture.books.len(),
-        tools_upserted: fixture.tools.len(),
-        bookmarks_upserted: fixture.bookmarks.len(),
-        photos_upserted: fixture.photos.len(),
-    })
+    Ok(report)
 }

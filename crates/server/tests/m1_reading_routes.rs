@@ -112,6 +112,31 @@ async fn importer_is_idempotent_and_updates_existing_content() {
     let modified_path = _tmp.path().join("fixtures-updated.json");
     std::fs::write(&modified_path, serde_json::to_string(&json).unwrap()).unwrap();
 
+    let skipped = site_server::importer::import_with_overwrite(
+        &pool,
+        &modified_path,
+        &src_media,
+        &media_dir,
+        false,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        skipped.posts_upserted
+            + skipped.pages_upserted
+            + skipped.photos_upserted
+            + skipped.tools_upserted
+            + skipped.books_upserted
+            + skipped.bookmarks_upserted,
+        0
+    );
+    let unchanged: String =
+        sqlx::query_scalar("SELECT title FROM contents WHERE slug = 'designing-calm-systems'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_ne!(unchanged, "Designing Calm Systems (Updated)");
+
     import_fixtures(&pool, &modified_path, &src_media, &media_dir)
         .await
         .unwrap();

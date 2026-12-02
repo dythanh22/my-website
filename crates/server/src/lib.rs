@@ -207,6 +207,28 @@ pub fn build_router(state: Arc<AppState>) -> Router {
             post(admin_post_cover_upload).layer(DefaultBodyLimit::max(MAX_UPLOAD_BYTES + 262_144)),
         )
         .route("/admin/preview/blog/{slug}", get(admin_preview_blog_get))
+        .route(
+            "/admin/pages/new",
+            get(admin_post_new_get).post(admin_post_new_post),
+        )
+        .route(
+            "/admin/pages/{id}/preview",
+            get(admin::collections::page_preview),
+        )
+        .route(
+            "/admin/pages/{id}/delete",
+            post(admin::collections::page_delete),
+        )
+        .route(
+            "/admin/collections/{section}",
+            get(admin::collections::list),
+        )
+        .route(
+            "/admin/collections/{section}/{id}",
+            get(admin::collections::edit)
+                .post(admin::collections::save)
+                .layer(DefaultBodyLimit::max(MAX_UPLOAD_BYTES + 262_144)),
+        )
         .route("/admin/suggestions", get(admin_suggestions_get))
         .route("/admin/security", get(admin_security_get))
         .route(

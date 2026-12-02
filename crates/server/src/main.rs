@@ -10,7 +10,7 @@ use site_server::admin::create_or_update_admin_user;
 use site_server::backup::{backup_site, restore_site};
 use site_server::config::AppConfig;
 use site_server::db::{connect_and_migrate, connect_existing_no_migrate};
-use site_server::importer::import_fixtures;
+use site_server::importer::import_with_overwrite;
 use site_server::{AppState, build_router};
 
 #[derive(Parser)]
@@ -30,6 +30,9 @@ enum Command {
         fixtures: PathBuf,
         #[arg(long)]
         media_dir: PathBuf,
+        /// Replace records with matching source IDs, including edits made in admin
+        #[arg(long)]
+        overwrite_existing: bool,
     },
     /// Create or update an admin user (Argon2id password hash)
     CreateAdmin {
@@ -121,8 +124,16 @@ async fn main() -> anyhow::Result<()> {
         Command::Import {
             fixtures,
             media_dir,
+            overwrite_existing,
         } => {
-            let report = import_fixtures(&pool, &fixtures, &media_dir, &config.media_dir).await?;
+            let report = import_with_overwrite(
+                &pool,
+                &fixtures,
+                &media_dir,
+                &config.media_dir,
+                overwrite_existing,
+            )
+            .await?;
             tracing::info!(
                 media = report.media_upserted,
                 posts = report.posts_upserted,

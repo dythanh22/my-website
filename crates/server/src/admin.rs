@@ -33,6 +33,8 @@ use crate::og::clear_og_cache_dir;
 use crate::rate_limit::resolve_client_ip;
 use crate::routes::{base_context, render_blog_post_response, render_error_page, render_not_found};
 
+pub mod collections;
+
 const SESSION_COOKIE_NAME: &str = "admin_session";
 const SESSION_TTL_HOURS: i64 = 12;
 const LOGIN_LIMIT: usize = 10;
@@ -83,8 +85,10 @@ struct AdminPostListItem {
     status: String,
     published_at: String,
     modified_at: String,
+    updated_label: String,
     edit_url: String,
     preview_url: String,
+    public_url: String,
 }
 
 fn no_store(mut res: Response) -> Response {
@@ -453,6 +457,26 @@ fn slugify(input: &str) -> String {
         }
     }
     out.trim_end_matches('-').to_string()
+}
+
+fn valid_content_slug(slug: &str, is_page: bool) -> bool {
+    is_valid_slug(slug)
+        && !(is_page
+            && matches!(
+                slug,
+                "about"
+                    | "admin"
+                    | "blog"
+                    | "books"
+                    | "bookmarks"
+                    | "tools"
+                    | "photos"
+                    | "newsletter"
+                    | "static"
+                    | "media"
+                    | "og"
+                    | "api"
+            ))
 }
 
 fn is_valid_slug(slug: &str) -> bool {
@@ -972,11 +996,30 @@ pub async fn admin_dashboard_get(
             let preview_url = if r.kind == "post" {
                 format!("/admin/preview/blog/{}", r.slug)
             } else {
-                format!("/{}", r.slug)
+                format!("/admin/pages/{}/preview", r.id)
             };
+            let public_url = if r.status == "published" {
+                if r.kind == "post" {
+                    format!("/blog/{}", r.slug)
+                } else {
+                    format!("/{}", r.slug)
+                }
+            } else {
+                String::new()
+            };
+            let updated_label = r
+                .modified_at
+                .as_deref()
+                .or(r.published_at.as_deref())
+                .unwrap_or("")
+                .chars()
+                .take(10)
+                .collect::<String>();
             AdminPostListItem {
                 edit_url: format!("/admin/posts/{}", r.id),
                 preview_url,
+                public_url,
+                updated_label,
                 id: r.id,
                 kind: r.kind,
                 slug: r.slug,
@@ -988,7 +1031,27 @@ pub async fn admin_dashboard_get(
         })
         .collect();
 
+    let draft_count = items.iter().filter(|i| i.status == "draft").count();
+    let post_count = items.iter().filter(|i| i.kind == "post").count();
+    let page_count = items.iter().filter(|i| i.kind == "page").count();
+
     let suggestion_count: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM book_suggestions")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or((0,));
+    let books_count: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM books")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or((0,));
+    let bookmarks_count: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM bookmarks")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or((0,));
+    let tools_count: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM tools")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or((0,));
+    let photos_count: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM photos")
         .fetch_one(&state.pool)
         .await
         .unwrap_or((0,));
@@ -999,12 +1062,20 @@ pub async fn admin_dashboard_get(
     ctx.insert("csrf_token", &auth.session.csrf_token);
     ctx.insert("totp_enabled", &(auth.user.totp_enabled == 1));
     ctx.insert("items", &items);
+    ctx.insert("draft_count", &draft_count);
+    ctx.insert("post_count", &post_count);
+    ctx.insert("page_count", &page_count);
     ctx.insert("suggestion_count", &suggestion_count.0);
+    ctx.insert("books_count", &books_count.0);
+    ctx.insert("bookmarks_count", &bookmarks_count.0);
+    ctx.insert("tools_count", &tools_count.0);
+    ctx.insert("photos_count", &photos_count.0);
     render_admin_template(&state, "admin_dashboard.html", &ctx, StatusCode::OK)
 }
 
 pub async fn admin_post_new_get(
     State(state): State<Arc<AppState>>,
+    axum::extract::OriginalUri(uri): axum::extract::OriginalUri,
     headers: HeaderMap,
 ) -> Response {
     let auth = match require_admin(&state, &headers).await {
@@ -1012,7 +1083,18 @@ pub async fn admin_post_new_get(
         Err(resp) => return resp,
     };
 
-    let mut ctx = admin_context(&state, "/admin/posts/new", "New Post – Admin");
+    let path = uri.path();
+    let is_page = path == "/admin/pages/new";
+    let mut ctx = admin_context(
+        &state,
+        path,
+        if is_page {
+            "New Page – Admin"
+        } else {
+            "New Post – Admin"
+        },
+    );
+    ctx.insert("is_page", &is_page);
     ctx.insert("username", &auth.user.username);
     ctx.insert("csrf_token", &auth.session.csrf_token);
     ctx.insert("is_new", &true);
@@ -1040,6 +1122,12 @@ pub async fn admin_post_new_post(
         Ok(a) => a,
         Err(resp) => return resp,
     };
+    let is_page = req.uri().path() == "/admin/pages/new";
+    let path = if is_page {
+        "/admin/pages/new"
+    } else {
+        "/admin/posts/new"
+    };
     let Ok(body) = axum::body::to_bytes(req.into_body(), 256 * 1024).await else {
         return no_store(StatusCode::PAYLOAD_TOO_LARGE.into_response());
     };
@@ -1062,8 +1150,17 @@ pub async fn admin_post_new_post(
     };
     let body_text = form.get("body_text").map(|s| s.as_str()).unwrap_or("");
 
-    if title.is_empty() || !is_valid_slug(&slug) {
-        let mut ctx = admin_context(&state, "/admin/posts/new", "New Post – Admin");
+    if title.is_empty() || !valid_content_slug(&slug, is_page) {
+        let mut ctx = admin_context(
+            &state,
+            path,
+            if is_page {
+                "New Page – Admin"
+            } else {
+                "New Post – Admin"
+            },
+        );
+        ctx.insert("is_page", &is_page);
         ctx.insert("username", &auth.user.username);
         ctx.insert("csrf_token", &auth.session.csrf_token);
         ctx.insert("is_new", &true);
@@ -1080,7 +1177,7 @@ pub async fn admin_post_new_post(
         ctx.insert("preview_url", "");
         ctx.insert(
             "error",
-            "Title and a valid lowercase slug (letters, numbers, hyphens) are required.",
+            "Enter a title and an available slug. Built-in page addresses are reserved.",
         );
         ctx.insert("notice", "");
         return render_admin_template(
@@ -1108,10 +1205,11 @@ pub async fn admin_post_new_post(
             id, kind, slug, title, description, status, published_at, modified_at,
             is_featured, show_navigation, body_blocks_json, body_html
         )
-        VALUES (?, 'post', ?, ?, ?, ?, ?, ?, 0, 0, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?)
         "#,
     )
     .bind(&id)
+    .bind(if is_page { "page" } else { "post" })
     .bind(&slug)
     .bind(title)
     .bind(if description.is_empty() {
@@ -1128,7 +1226,16 @@ pub async fn admin_post_new_post(
     .await;
 
     if let Err(err) = res {
-        let mut ctx = admin_context(&state, "/admin/posts/new", "New Post – Admin");
+        let mut ctx = admin_context(
+            &state,
+            path,
+            if is_page {
+                "New Page – Admin"
+            } else {
+                "New Post – Admin"
+            },
+        );
+        ctx.insert("is_page", &is_page);
         ctx.insert("username", &auth.user.username);
         ctx.insert("csrf_token", &auth.session.csrf_token);
         ctx.insert("is_new", &true);
@@ -1151,7 +1258,7 @@ pub async fn admin_post_new_post(
         return render_admin_template(&state, "admin_post_form.html", &ctx, StatusCode::CONFLICT);
     }
 
-    if status == "published" {
+    if !is_page && status == "published" {
         let _ = refresh_rss_cache(&state).await;
         clear_og_cache_dir(&state.config.og_cache_dir);
     }
@@ -1228,6 +1335,7 @@ fn render_edit_form_with_draft(
     );
     ctx.insert("username", &auth.user.username);
     ctx.insert("csrf_token", &auth.session.csrf_token);
+    ctx.insert("is_page", &(post.kind == "page"));
     ctx.insert("is_new", &false);
     ctx.insert("post_id", &post.id);
     ctx.insert("expected_modified_at", expected_modified_at);
@@ -1261,7 +1369,7 @@ fn render_edit_form_with_draft(
     let preview_url = if post.kind == "post" {
         format!("/admin/preview/blog/{}", post.slug)
     } else {
-        format!("/{}", post.slug)
+        format!("/admin/pages/{}/preview", post.id)
     };
     ctx.insert("preview_url", &preview_url);
     ctx.insert("error", error);
@@ -1329,7 +1437,7 @@ pub async fn admin_post_edit_post(
     let retry_expected_modified_at =
         expected_modified_at.unwrap_or(existing.modified_at.as_deref().unwrap_or(""));
 
-    if title.is_empty() || !is_valid_slug(&slug) {
+    if title.is_empty() || !valid_content_slug(&slug, existing.kind == "page") {
         let kept_slug = if raw_slug.is_empty() { &slug } else { raw_slug };
         return render_edit_form_with_draft(
             &state,
@@ -1343,7 +1451,7 @@ pub async fn admin_post_edit_post(
                 body_text: submitted_body,
                 expected_modified_at: retry_expected_modified_at,
             }),
-            "Title and valid slug are required.",
+            "Enter a title and an available slug. Built-in page addresses are reserved.",
             "",
             StatusCode::BAD_REQUEST,
         );
@@ -1477,7 +1585,7 @@ pub async fn admin_post_edit_post(
     }
 
     // Refresh derived RSS + OG caches whenever published state changes or a published post is edited
-    if status == "published" || existing.status == "published" {
+    if existing.kind == "post" && (status == "published" || existing.status == "published") {
         let _ = refresh_rss_cache(&state).await;
         clear_og_cache_dir(&state.config.og_cache_dir);
     }
@@ -1493,7 +1601,9 @@ pub async fn admin_post_edit_post(
         &auth,
         &updated,
         "",
-        if status == "published" {
+        if updated.kind == "page" && status == "published" {
+            "Page published."
+        } else if status == "published" {
             "Saved and published. RSS and OG caches refreshed."
         } else {
             "Draft saved."
