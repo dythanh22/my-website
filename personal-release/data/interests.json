@@ -1,1 +1,12 @@
-{"like":["Rust","Minimal systems","Typography"],"dislike":["Flaky builds"]}
+{
+  "like": [
+    "Local-first software",
+    "Self-hosted AI",
+    "Open source",
+    "Simple systems",
+    "Owning my data"
+  ],
+  "dislike": [
+    "Nothing"
+  ]
+}

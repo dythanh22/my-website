@@ -1,25 +1,45 @@
 {
-  "site_name": "Alex Nguyen",
-  "short_name": "Alex Nguyen",
-  "job_title": "Software Engineer",
-  "home_title": "Alex Nguyen – Personal Website",
-  "home_description": "Alex Nguyen — Software Engineer. Notes, reading lists, tools, and photography.",
-  "about_description": "About Alex Nguyen: work experience, interests, and how this self-hosted Rust website is built.",
+  "site_name": "Thanh Duy",
+  "short_name": "Thanh Do",
+  "job_title": "AI Engineer",
+  "home_title": "Thanh Do – Personal Website",
+  "home_description": "Thanh Do — A Engineer. Notes, reading lists, tools, and photography.",
+  "about_description": "About Thanh: my work experience, interests, and how I build private, local-first AI applications on my own infrastructure.",
   "feed_description": "Notes, essays, and findings from the web.",
-  "contact_email": "hello@alexnguyen.example",
+  "contact_email": "duythanh.mywork@gmail.com",
   "theme_color": "#3182CE",
-  "home_intro_html": "I'm Alex. I build resilient web software and write occasional <a href=\"/blog\">articles</a>, track <a href=\"/books\">books</a>, and collect <a href=\"/bookmarks\">bookmarks</a>.",
+  "home_intro_html": "I'm Thanh. I enjoy building software, experimenting with local AI, and self-hosting applications on my own infrastructure. I share my thoughts through <a href=\"/blog\">articles</a>, keep track of <a href=\"/books\">books</a>, and collect useful <a href=\"/bookmarks\">bookmarks</a>.",
+
   "about_intro_paragraphs_html": [
-    "I enjoy building calm, fast software systems that stay easy to operate for years.",
-    "Outside work, I spend time reading, exploring photography, and tinkering with self-hosted services."
+    "I'm interested in software engineering, local AI, and building practical applications that make everyday life and work more productive.",
+    "Outside of work, I enjoy exploring new technologies, experimenting with AI models, and building self-hosted tools that give me more control over my data and digital life."
   ],
+
   "about_page_paragraphs_html": [
-    "This website is self-hosted and powered by Rust (Axum, Tera, SQLite) with minimal client-side JavaScript.",
-    "All posts, media, and reading lists are stored locally in SQLite so the site stays fast and independent."
+    "This website is built with Rust (Axum, Tera, and SQLite) and self-hosted on my own infrastructure, with a focus on simplicity, performance, and independence.",
+    "It's part of my ongoing exploration of local-first software, personal AI applications, and self-hosted infrastructure. I believe useful technology should be simple, private, and under our own control."
   ],
   "socials": [
-    { "label": "GitHub", "short": "GH", "url": "https://github.com/alexnguyen-example" },
-    { "label": "LinkedIn", "short": "in", "url": "https://www.linkedin.com/in/alexnguyen-example/" }
+    {
+      "label": "GitHub",
+      "short": "GH",
+      "url": "https://github.com/dythanh22"
+    },
+    {
+      "label": "LinkedIn",
+      "short": "in",
+      "url": "https://www.linkedin.com/in/%C4%91%E1%BB%97-duy-th%C3%A0nh-a89423251/"
+    },
+    {
+      "label": "X",
+      "short": "X",
+      "url": "https://x.com/duythanh22do"
+    },
+    {
+      "label": "Email",
+      "short": "@",
+      "url": "mailto:duythanh.mywork@gmail.com"
+    }
   ],
   "newsletter_preview_url": "",
   "features": {
