@@ -148,10 +148,26 @@ async fn m5_personal_profile_has_zero_old_owner_traces_and_distinct_assets() {
         data_dir,
         static_dir,
         db_url,
-        "https://alexnguyen.example",
+        "https://personal.example",
     );
     let state = Arc::new(AppState::new(cfg, pool).unwrap());
     let app = build_router(state.clone());
+
+    let (_, _, home) = send_get(&app, "/").await;
+    let home = String::from_utf8(home).unwrap();
+    assert!(!home.contains("href=\"/privacy\""));
+    assert!(!home.contains("data-subscribe-form"));
+    assert_eq!(send_get(&app, "/privacy").await.0, StatusCode::NOT_FOUND);
+    assert_eq!(send_get(&app, "/newsletter").await.0, StatusCode::NOT_FOUND);
+    let request = Request::post("/api/addSubscriber")
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(
+        app.clone().oneshot(request).await.unwrap().status(),
+        StatusCode::NOT_FOUND
+    );
+    let (_, _, sitemap) = send_get(&app, "/sitemap.xml").await;
+    assert!(!String::from_utf8(sitemap).unwrap().contains("/newsletter"));
 
     let forbidden = [
         "daniel",
@@ -160,6 +176,7 @@ async fn m5_personal_profile_has_zero_old_owner_traces_and_distinct_assets() {
         "giving what we can",
         "ucje_bqmr6f45x0auii7iova",
         "impact-site-verification",
+        "alex nguyen",
     ];
 
     let text_routes = [
@@ -171,7 +188,6 @@ async fn m5_personal_profile_has_zero_old_owner_traces_and_distinct_assets() {
         "/tools",
         "/bookmarks",
         "/photos",
-        "/newsletter",
         "/rss.xml",
         "/sitemap.xml",
         "/robots.txt",
@@ -205,17 +221,15 @@ async fn m5_personal_profile_has_zero_old_owner_traces_and_distinct_assets() {
     for manifest_route in ["/site.webmanifest", "/static/favicons/site.webmanifest"] {
         let (st, _, bytes) = send_get(&app, manifest_route).await;
         assert_eq!(st, StatusCode::OK);
-        let text = String::from_utf8(bytes).unwrap();
-        assert!(
-            text.contains("Alex Nguyen"),
-            "Missing Alex Nguyen in {manifest_route}"
-        );
+        let manifest: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(manifest["name"], state.profile.site_name);
+        assert_eq!(manifest["short_name"], state.profile.short_name);
     }
 
     // Verify OG card SVG + PNG endpoint use the personal host
     let svg =
         OgRenderer::build_blog_card_svg("Hello Personal Site", &state.config.site_host_display());
-    assert!(svg.contains("alexnguyen.example"));
+    assert!(svg.contains("personal.example"));
     for needle in forbidden {
         assert!(
             !svg.to_lowercase().contains(needle),
@@ -341,7 +355,7 @@ async fn m5_feature_flags_disable_optional_routes_newsletter_forms_and_api() {
         data_dir,
         static_dir,
         db_url,
-        "https://alexnguyen.example",
+        "https://personal.example",
     );
     cfg.buttondown_api_key = Some("test-api-key".into());
     cfg.buttondown_api_url = format!("http://{mock_addr}/v1/subscribers");
@@ -393,8 +407,8 @@ async fn m5_feature_flags_disable_optional_routes_newsletter_forms_and_api() {
             "Disabled route {absent} must not appear in sitemap.xml"
         );
     }
-    assert!(sitemap.contains("https://alexnguyen.example/about"));
-    assert!(sitemap.contains("https://alexnguyen.example/blog"));
+    assert!(sitemap.contains("https://personal.example/about"));
+    assert!(sitemap.contains("https://personal.example/blog"));
 
     mock_handle.abort();
 }
@@ -588,7 +602,7 @@ async fn m5_online_backup_and_verified_restore_roundtrip_and_failure_safety() {
             data_dir,
             static_dir,
             dst_db_url,
-            "https://alexnguyen.example",
+            "https://personal.example",
         )
     };
     let dst_state = Arc::new(AppState::new(dst_cfg, dst_pool.clone()).unwrap());

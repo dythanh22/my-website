@@ -2,7 +2,7 @@
 /**
  * M5 Full-Site Verification:
  *   - Stage 1: M0 Staging Crawl (strict origin match on RSS & sitemap, security headers, OG PNG, ICS)
- *   - Stage 2: Clean Personal Release Bundle (Alex Nguyen) + Admin Publish + /blog check +
+ *   - Stage 2: Clean Personal Release Bundle + Admin Publish + /blog check +
  *              Text & Binary SHA-256 Zero-Trace Scan + Live Online Backup -> Clean Volume Restore
  *
  * Run via baseline/scripts/run-m5-verify.sh.
@@ -30,6 +30,7 @@ const FORBIDDEN_PATTERNS = [
   "giving what we can",
   "ucje_bqmr6f45x0auii7iova",
   "impact-site-verification",
+  "alex nguyen",
 ];
 
 function sha256Buf(buf) {
@@ -242,7 +243,7 @@ async function runStage2PublishAndScan() {
       status: "published",
       published_at: "2026-05-03",
       body_markdown:
-        "Hello from Alex Nguyen's independent website.\n\n## Why Rust\n\nSingle binary, SQLite, zero external CMS.",
+        "Welcome to my independent website.\n\n## Why Rust\n\nSingle binary, SQLite, zero external CMS.",
     }).toString(),
   });
   if (createRes.status !== 303) {
@@ -350,7 +351,6 @@ async function runStage2PublishAndScan() {
     "/tools",
     "/bookmarks",
     "/photos",
-    "/newsletter",
     "/rss.xml",
     "/sitemap.xml",
     "/robots.txt",

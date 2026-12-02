@@ -6,6 +6,7 @@ BIN="$ROOT/target/release/site-server"
 TMP_ROOT="$(mktemp -d /tmp/m5-verify-XXXXXX)"
 EVIDENCE_DIR="$ROOT/baseline/evidence/m5"
 mkdir -p "$EVIDENCE_DIR"
+export BUTTONDOWN_API_KEY=""
 
 SERVER_PID=""
 cleanup() {
@@ -101,7 +102,7 @@ ASSETS_DIR="$ROOT/assets" \
 
 HOST=127.0.0.1 PORT=18086 \
 DATABASE_URL="$S2_DB" \
-SITE_URL="https://alexnguyen.example" \
+SITE_URL="https://personal.example" \
 MEDIA_DIR="$S2_DIR/media" \
 OG_CACHE_DIR="$S2_DIR/og-cache" \
 TEMPLATES_DIR="$ROOT/templates" \
@@ -114,7 +115,7 @@ wait_for_server "http://127.0.0.1:18086/robots.txt"
 
 M5_STAGE=stage2_publish \
 BASE_URL="http://127.0.0.1:18086" \
-EXPECTED_ORIGIN="https://alexnguyen.example" \
+EXPECTED_ORIGIN="https://personal.example" \
 LEGACY_STATIC_DIR="$ROOT/static" \
 ADMIN_USER="alex" \
 ADMIN_PASS="alex-m5-secret-pass" \
@@ -171,7 +172,7 @@ echo "==> Restore completed in ${RESTORE_MS} ms"
 
 HOST=127.0.0.1 PORT=18087 \
 DATABASE_URL="$RESTORE_DB" \
-SITE_URL="https://alexnguyen.example" \
+SITE_URL="https://personal.example" \
 MEDIA_DIR="$RESTORE_DIR/media" \
 OG_CACHE_DIR="$RESTORE_DIR/og-cache" \
 TEMPLATES_DIR="$ROOT/templates" \
@@ -184,7 +185,7 @@ wait_for_server "http://127.0.0.1:18087/robots.txt"
 
 M5_STAGE=stage2_restored \
 BASE_URL="http://127.0.0.1:18087" \
-EXPECTED_ORIGIN="https://alexnguyen.example" \
+EXPECTED_ORIGIN="https://personal.example" \
 ADMIN_USER="alex" \
 ADMIN_PASS="alex-m5-secret-pass" \
 EXPECTED_SLUG="my-first-independent-post" \

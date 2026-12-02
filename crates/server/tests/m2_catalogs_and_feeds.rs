@@ -567,7 +567,8 @@ async fn rss_and_sitemap_match_xml_contract_item_by_item_and_og_png_valid() {
         .filter(|n| n.has_tag_name("loc"))
         .map(|n| n.text().unwrap())
         .collect();
-    assert_eq!(locs.len(), 13); // 8 static + 4 published posts + 1 /privacy
+    assert_eq!(locs.len(), 12); // 7 enabled static routes + 4 posts + /privacy
+    assert!(!locs.contains(&"https://danielwirtz.com/newsletter"));
     assert_eq!(
         locs.iter()
             .filter(|&&l| l == "https://danielwirtz.com/about")

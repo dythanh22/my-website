@@ -244,6 +244,7 @@ async fn static_about_takes_precedence_and_privacy_renders() {
     assert!(about_html.contains("/static/images/companies/facilitator-school.jpg"));
     assert!(about_html.contains(" :: "));
     assert!(about_html.contains("About this page"));
+    assert_eq!(about_html.matches("href=\"/privacy\"").count(), 2);
     assert!(!about_html.contains("COLLISION_MARKER_SHOULD_NOT_RENDER_ON_ABOUT"));
 
     let (priv_status, _h, priv_html) = get_text(&app, "/privacy").await;
