@@ -512,12 +512,24 @@ pub async fn tools_handler(
     };
 
     let tabs = group_tools_by_tabs(&rows);
-    let requested = query.tab.as_deref().unwrap_or("Mac");
-    let active_tab = TOOL_PLATFORM_TABS
+    let default_tab = tabs
         .iter()
-        .find(|(id, _, _, _)| id.eq_ignore_ascii_case(requested))
-        .map(|(id, _, _, _)| *id)
-        .unwrap_or("Mac");
+        .find(|t| !t.tools.is_empty())
+        .map(|t| t.id.as_str())
+        .unwrap_or(TOOL_PLATFORM_TABS[0].0);
+    let active_tab = query
+        .tab
+        .as_deref()
+        .and_then(|req| {
+            TOOL_PLATFORM_TABS
+                .iter()
+                .find(|(id, _, platforms, _)| {
+                    id.eq_ignore_ascii_case(req)
+                        || platforms.iter().any(|p| p.eq_ignore_ascii_case(req))
+                })
+                .map(|(id, _, _, _)| *id)
+        })
+        .unwrap_or(default_tab);
 
     let mut ctx = base_context(&state, "/tools");
     ctx.insert("page_title", &state.profile.page_title("Tools"));

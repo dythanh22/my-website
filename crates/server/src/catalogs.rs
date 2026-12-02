@@ -5,13 +5,29 @@ use std::collections::BTreeMap;
 use crate::db::{BookRow, BookmarkRow, PhotoRow, ToolRow};
 
 pub const TOOL_PLATFORM_TABS: &[(&str, &str, &[&str], &str)] = &[
-    ("Mac", "Mac", &["Mac"], "No Mac apps here yet."),
-    ("iOS", "iOS", &["iOS", "Android"], "No iOS apps here yet."),
     (
-        "Safari",
-        "Safari",
-        &["Safari", "Chrome"],
-        "No Safari extensions here yet.",
+        "Desktop",
+        "Desktop",
+        &["Desktop", "Linux", "Mac", "Windows"],
+        "No desktop apps here yet.",
+    ),
+    (
+        "CLI",
+        "CLI & Dev",
+        &["CLI", "Dev", "Self-hosted"],
+        "No CLI or dev tools here yet.",
+    ),
+    (
+        "Browser",
+        "Browser",
+        &["Browser", "Chrome", "Firefox", "Safari"],
+        "No browser extensions here yet.",
+    ),
+    (
+        "Mobile",
+        "Mobile",
+        &["Mobile", "Android", "iOS"],
+        "No mobile apps here yet.",
     ),
     ("Web", "Web", &["Web"], "No web tools here yet."),
 ];
@@ -496,7 +512,7 @@ mod tests {
     }
 
     #[test]
-    fn tools_map_android_to_ios_and_chrome_to_safari() {
+    fn tools_map_platforms_to_neutral_tabs() {
         let rows = vec![
             ToolRow {
                 id: "1".into(),
@@ -528,14 +544,32 @@ mod tests {
                 icon_tint: None,
                 source_id: None,
             },
+            ToolRow {
+                id: "3".into(),
+                public_record_id: "rec00000000000003".into(),
+                public_file_id: "att00000000000003".into(),
+                name: "Linux App".into(),
+                description: "".into(),
+                platform: "Linux".into(),
+                link: "https://example.com".into(),
+                is_affiliate: false,
+                sort_key: 30,
+                icon_media_sha256: None,
+                external_icon_url: None,
+                icon_tint: None,
+                source_id: None,
+            },
         ];
         let tabs = group_tools_by_tabs(&rows);
-        assert_eq!(tabs[1].id, "iOS");
-        assert_eq!(tabs[1].tools.len(), 1);
-        assert_eq!(tabs[1].tools[0].name, "Android App");
-        assert_eq!(tabs[2].id, "Safari");
-        assert_eq!(tabs[2].tools.len(), 1);
-        assert_eq!(tabs[2].tools[0].name, "Chrome Ext");
+        let desktop = tabs.iter().find(|t| t.id == "Desktop").unwrap();
+        assert_eq!(desktop.tools.len(), 1);
+        assert_eq!(desktop.tools[0].name, "Linux App");
+        let browser = tabs.iter().find(|t| t.id == "Browser").unwrap();
+        assert_eq!(browser.tools.len(), 1);
+        assert_eq!(browser.tools[0].name, "Chrome Ext");
+        let mobile = tabs.iter().find(|t| t.id == "Mobile").unwrap();
+        assert_eq!(mobile.tools.len(), 1);
+        assert_eq!(mobile.tools[0].name, "Android App");
     }
 
     #[test]
