@@ -2,6 +2,7 @@
 
 Chạy các lệnh từ thư mục gốc của repo. Hồ sơ và ảnh cá nhân nằm trong `personal-release/`.
 
+- [Triển khai duythanh.site trên VPS Ubuntu 24.04](docs/trien-khai-vps.md)
 - [Ma trận đối chứng của bản dựng ban đầu](baseline/matrix.md)
 
 ## Chạy với hồ sơ cá nhân
@@ -17,7 +18,7 @@ Mặc định server lắng nghe tại `http://127.0.0.1:3100` và `SITE_URL` c�
 ## Quản trị nội dung
 
 Đăng nhập tại `/admin` để viết bài, tạo trang độc lập và quản lý Books, Bookmarks, Tools, Photos.
-Dùng **New page** để tạo trang như `/privacy`, xem trước bản nháp và xuất bản. Trang có nội dung nhập dạng khối phức tạp giữ nguyên phần thân khi chỉnh thông tin.
+Dùng **New page** để tạo trang như `/privacy`, xem trước bản nháp và xuất bản. Liên kết Privacy tự xuất hiện sau khi xuất bản trang này. Trang có nội dung nhập dạng khối phức tạp giữ nguyên phần thân khi chỉnh thông tin.
 Trong từng danh mục, chọn **Add** để thêm hoặc **Edit** để sửa và xóa. Với Photos, tải ảnh lên hoặc nhập URL HTTPS rồi chọn tên chuyến đi. Với Bookmarks, bỏ chọn **Show on Bookmarks** để ẩn mà vẫn giữ bản ghi.
 
 Admin ghi vào SQLite và thư mục media đang chạy. Lệnh import dành cho nhập hàng loạt: mặc định bỏ qua bản ghi đã có cùng `source_id`. Chỉ thêm `--overwrite-existing` khi muốn ghi đè bằng dữ liệu trong fixture. Import lại vẫn tạo mục đã xóa nếu mục đó còn trong fixture. Hồ sơ và ảnh đại diện vẫn nằm trong `personal-release/`.
@@ -99,7 +100,7 @@ docker compose exec app site-server create-admin --username admin --password '<s
 - `SITE_URL` (default `http://<HOST>:<PORT>`, e.g. `http://127.0.0.1:3100`; set to your public `https://...` URL in production, which also enables the `Secure` cookie flag)
 - `REVALIDATE_SECRET` (optional bearer/`x-revalidate-secret` for `POST /api/revalidate`)
 - `TRUSTED_PROXY_CIDRS` (default `127.0.0.1/32,::1/128`; comma-separated CIDRs or `none`)
-- `BUTTONDOWN_API_KEY` & `BUTTONDOWN_API_URL` (for `POST /api/addSubscriber`)
+- `BUTTONDOWN_API_KEY` & `BUTTONDOWN_API_URL` (for `POST /api/addSubscriber`). The newsletter page, signup forms, and endpoint stay disabled until a key is configured and the profile enables newsletter.
 - `NEWSLETTER_PREVIEW_URL` (optional override for `/newsletter` preview iframe URL)
 - `ADMIN_TOTP_KEY` (32-byte hex or passphrase used to encrypt TOTP secrets with `ChaCha20Poly1305`)
 - `MEDIA_MAX_CONCURRENT` (default `2`, bounded `1..=16` semaphore permits for image processing)

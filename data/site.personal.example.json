@@ -1,14 +1,14 @@
 {
-  "site_name": "Alex Nguyen",
-  "short_name": "Alex Nguyen",
+  "site_name": "Your Name",
+  "short_name": "Your Name",
   "job_title": "Software Engineer",
-  "home_title": "Alex Nguyen – Personal Website",
-  "home_description": "Alex Nguyen — Software Engineer. Notes, reading lists, tools, and photography.",
-  "about_description": "About Alex Nguyen: work experience, interests, and how this self-hosted Rust website is built.",
+  "home_title": "Your Name – Personal Website",
+  "home_description": "Your Name — Software Engineer. Notes, reading lists, tools, and photography.",
+  "about_description": "About Your Name: work experience, interests, and how this self-hosted Rust website is built.",
   "feed_description": "Notes, essays, and findings from the web.",
-  "contact_email": "hello@alexnguyen.example",
+  "contact_email": "hello@example.com",
   "theme_color": "#3182CE",
-  "home_intro_html": "I'm Alex. I build resilient web software and write occasional <a href=\"/blog\">articles</a>, track <a href=\"/books\">books</a>, and collect <a href=\"/bookmarks\">bookmarks</a>.",
+  "home_intro_html": "I build resilient web software and write occasional <a href=\"/blog\">articles</a>, track <a href=\"/books\">books</a>, and collect <a href=\"/bookmarks\">bookmarks</a>.",
   "about_intro_paragraphs_html": [
     "I enjoy building calm, fast software systems that stay easy to operate for years.",
     "Outside work, I spend time reading, exploring photography, and tinkering with self-hosted services."
@@ -17,10 +17,7 @@
     "This website is self-hosted and powered by Rust (Axum, Tera, SQLite) with minimal client-side JavaScript.",
     "All posts, media, and reading lists are stored locally in SQLite so the site stays fast and independent."
   ],
-  "socials": [
-    { "label": "GitHub", "short": "GH", "url": "https://github.com/alexnguyen-example" },
-    { "label": "LinkedIn", "short": "in", "url": "https://www.linkedin.com/in/alexnguyen-example/" }
-  ],
+  "socials": [],
   "newsletter_preview_url": "",
   "features": {
     "books": true,
