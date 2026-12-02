@@ -2,18 +2,21 @@
 
 {% block content %}
 <section class="admin-shell">
+  <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+    <a class="admin-back-link" href="/admin">← Admin</a>
+  </nav>
   <header class="admin-header">
     <div>
-      <h1>Book Suggestions</h1>
-      <p class="admin-subtitle">Submitted via <code>POST /api/sendSuggestion</code></p>
-    </div>
-    <div class="admin-actions">
-      <a class="btn-secondary" href="/admin">Back to dashboard</a>
+      <h1 class="hero-title">Book Suggestions</h1>
+      <p class="admin-subtitle">Reader recommendations submitted via <code>POST /api/sendSuggestion</code></p>
     </div>
   </header>
 
   {% if suggestions | length == 0 %}
-  <p class="admin-subtitle" style="margin-top:1.5rem;">No book suggestions yet.</p>
+  <div class="empty-state admin-empty-state">
+    <h3>No book suggestions yet.</h3>
+    <p>Suggestions submitted by readers on the Books page will appear here.</p>
+  </div>
   {% else %}
   <div class="admin-table-wrap" tabindex="0" style="margin-top:1.5rem;">
     <table class="admin-table">

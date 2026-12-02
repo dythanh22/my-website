@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="admin-shell">
+  <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+    <a class="admin-back-link" href="/admin">← Admin</a>
+    <span aria-hidden="true">/</span>
+    <a class="admin-back-link" href="{{ path }}">{{ label }}</a>
+  </nav>
+  <header class="admin-header">
+    <h1 class="hero-title">{% if id == "new" %}Add{% else %}Edit{% endif %} {{ singular }}</h1>
+  </header>
+  {% if error %}<div class="alert-box alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form class="admin-form" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="version" value="{{ version }}">
+    {% for field in fields %}
+    {% set key = field.0 %}
+    <div class="admin-field">
+      {% if field.2 == "check" %}
+      <label><input type="checkbox" name="{{ key }}" {% if values[key] == "1" %}checked{% endif %}> {{ field.1 }}</label>
+      {% else %}
+      <label for="entry-{{ key }}">{{ field.1 }}</label>
+      {% if field.2 == "textarea" %}
+      <textarea id="entry-{{ key }}" name="{{ key }}" rows="3">{{ values[key] }}</textarea>
+      {% elif field.2 == "platform" %}
+      <select id="entry-{{ key }}" name="{{ key }}">
+        {% for platform in platforms %}<option {% if values[key] == platform %}selected{% endif %}>{{ platform }}</option>{% endfor %}
+      </select>
+      {% else %}
+      <input id="entry-{{ key }}" name="{{ key }}" value="{{ values[key] }}"
+        {% if field.2 == "rating" %}type="number" min="0" max="5"{% elif field.2 == "integer" %}type="number" required{% elif field.2 == "image-url" %}type="url" placeholder="https://…"{% else %}type="text"{% endif %}
+        {% if field.2 == "required" or field.2 == "link" %}required{% endif %}
+        {% if field.2 == "date-text" %}placeholder="YYYY-MM-DD"{% endif %}>
+      {% endif %}
+      {% endif %}
+    </div>
+    {% endfor %}
+    <div class="admin-field">
+      <label for="entry-image">{% if has_image %}Replace uploaded image{% else %}Upload image{% endif %} (up to 10 MiB)</label>
+      {% if has_image %}<label><input type="checkbox" name="remove_image"> Remove current upload</label>{% endif %}
+      <input id="entry-image" type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
+    </div>
+    <div class="admin-actions"><button class="btn-primary">Save {{ singular }}</button><a class="btn-secondary" href="{{ path }}">Cancel</a></div>
+  </form>
+  {% if id != "new" %}
+  <details class="admin-remove"><summary>Delete {{ singular }}</summary>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="version" value="{{ version }}">
+      <p class="admin-subtitle">Permanently remove this {{ singular }} from the collection?</p>
+      <button class="btn-danger" name="action" value="delete">Confirm deletion</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endblock content %}

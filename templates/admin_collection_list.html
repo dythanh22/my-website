@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="admin-shell">
+  <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+    <a class="admin-back-link" href="/admin">← Admin</a>
+  </nav>
+  <header class="admin-header">
+    <div>
+      <h1 class="hero-title">{{ label }}</h1>
+      <p class="admin-subtitle">{{ items | length }} {% if items | length == 1 %}entry{% else %}entries{% endif %}</p>
+    </div>
+    <div class="admin-actions">
+      <a class="btn-primary" href="{{ path }}/new">+ Add {{ singular }}</a>
+    </div>
+  </header>
+  {% if items | length == 0 %}
+  <div class="empty-state admin-empty-state">
+    <h3>No {{ label | lower }} yet.</h3>
+    <p>Add your first {{ singular }} to display it on the site.</p>
+    <div class="admin-actions" style="justify-content:center;margin-top:0.85rem;">
+      <a class="btn-primary" href="{{ path }}/new">+ Add {{ singular }}</a>
+    </div>
+  </div>
+  {% else %}
+  <ul class="collection-entries">
+    {% for item in items %}
+    <li>
+      <a class="collection-entry-card" href="{{ path }}/{{ item.id }}">
+        <div class="collection-entry-left">
+          {% if item.thumb_url %}
+          <img class="collection-entry-thumb" src="{{ item.thumb_url }}" alt="" width="40" height="40" loading="lazy" decoding="async">
+          {% endif %}
+          <div class="collection-entry-text">
+            <strong>{{ item.title }}</strong>
+            {% if item.meta %}<span class="collection-entry-meta">{{ item.meta }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="collection-entry-right">
+          {% if item.badge %}<span class="admin-badge admin-badge-{{ item.badge_kind }}">{{ item.badge }}</span>{% endif %}
+          <span class="collection-entry-action">Edit →</span>
+        </div>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock content %}

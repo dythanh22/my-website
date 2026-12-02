@@ -2,13 +2,13 @@
 
 {% block content %}
 <section class="admin-shell">
+  <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+    <a class="admin-back-link" href="/admin">← Admin</a>
+  </nav>
   <header class="admin-header">
     <div>
-      <h1>Security &amp; Two-Factor Auth</h1>
+      <h1 class="hero-title">Security &amp; 2FA</h1>
       <p class="admin-subtitle">Account: <strong>{{ username }}</strong></p>
-    </div>
-    <div class="admin-actions">
-      <a class="btn-secondary" href="/admin">Back to dashboard</a>
     </div>
   </header>
 

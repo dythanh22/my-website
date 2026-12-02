@@ -4,51 +4,144 @@
 <section class="admin-shell">
   <header class="admin-header">
     <div>
-      <h1>Admin</h1>
-      <p class="admin-subtitle">Signed in as <strong>{{ username }}</strong> · 2FA: {% if totp_enabled %}Enabled{% else %}Disabled{% endif %}</p>
+      <h1 class="hero-title">Admin</h1>
+      <p class="admin-subtitle">
+        Signed in as <strong>{{ username }}</strong> · 2FA:
+        <span class="admin-badge {% if totp_enabled %}admin-badge-published{% else %}admin-badge-draft{% endif %}">
+          {% if totp_enabled %}Enabled{% else %}Disabled{% endif %}
+        </span>
+      </p>
     </div>
     <div class="admin-actions">
-      <a class="btn-primary" href="/admin/posts/new">New post</a>
-      <a class="btn-secondary" href="/admin/suggestions">Book suggestions ({{ suggestion_count }})</a>
       <a class="btn-secondary" href="/admin/security">Security &amp; 2FA</a>
-      <form method="post" action="/admin/logout" style="display:inline;">
+      <form method="post" action="/admin/logout">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <button type="submit" class="btn-secondary">Sign out</button>
       </form>
     </div>
   </header>
 
-  <h2 style="margin-top:2rem;">Content</h2>
-  {% if items | length == 0 %}
-  <p class="admin-subtitle">No posts or pages yet.</p>
-  {% else %}
-  <div class="admin-table-wrap" tabindex="0">
-    <table class="admin-table">
-      <thead>
-        <tr>
-          <th scope="col">Title</th>
-          <th scope="col">Kind</th>
-          <th scope="col">Status</th>
-          <th scope="col">Slug</th>
-          <th scope="col">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in items %}
-        <tr>
-          <td><strong>{{ item.title }}</strong></td>
-          <td>{{ item.kind }}</td>
-          <td><span class="admin-badge admin-badge-{{ item.status }}">{{ item.status }}</span></td>
-          <td><code>{{ item.slug }}</code></td>
-          <td class="admin-row-actions">
-            <a href="{{ item.edit_url }}">Edit</a>
-            <a href="{{ item.preview_url }}">Preview</a>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% endif %}
+  <section class="admin-section" aria-labelledby="admin-collections-heading">
+    <div class="section-header admin-section-header">
+      <h2 id="admin-collections-heading" class="section-heading">Collections</h2>
+      <a class="admin-inbox-pill {% if suggestion_count > 0 %}has-items{% endif %}" href="/admin/suggestions">
+        Book suggestions
+        <span class="admin-pill-count">{{ suggestion_count }}</span>
+      </a>
+    </div>
+
+    <nav class="catalog-nav" aria-label="Manage collections">
+      <a class="catalog-card" href="/admin/collections/books">
+        <div class="catalog-card-body">
+          <div class="catalog-card-title">
+            <strong>Books</strong>
+            {% if not features.books %}<span class="admin-badge admin-badge-neutral">Hidden</span>{% endif %}
+          </div>
+          <span class="catalog-card-meta">{{ books_count }} {% if books_count == 1 %}entry{% else %}entries{% endif %}</span>
+        </div>
+        <span class="catalog-card-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="catalog-card" href="/admin/collections/bookmarks">
+        <div class="catalog-card-body">
+          <div class="catalog-card-title">
+            <strong>Bookmarks</strong>
+            {% if not features.bookmarks %}<span class="admin-badge admin-badge-neutral">Hidden</span>{% endif %}
+          </div>
+          <span class="catalog-card-meta">{{ bookmarks_count }} {% if bookmarks_count == 1 %}link{% else %}links{% endif %}</span>
+        </div>
+        <span class="catalog-card-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="catalog-card" href="/admin/collections/tools">
+        <div class="catalog-card-body">
+          <div class="catalog-card-title">
+            <strong>Tools</strong>
+            {% if not features.tools %}<span class="admin-badge admin-badge-neutral">Hidden</span>{% endif %}
+          </div>
+          <span class="catalog-card-meta">{{ tools_count }} {% if tools_count == 1 %}tool{% else %}tools{% endif %}</span>
+        </div>
+        <span class="catalog-card-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="catalog-card" href="/admin/collections/photos">
+        <div class="catalog-card-body">
+          <div class="catalog-card-title">
+            <strong>Photos</strong>
+            {% if not features.photos %}<span class="admin-badge admin-badge-neutral">Hidden</span>{% endif %}
+          </div>
+          <span class="catalog-card-meta">{{ photos_count }} {% if photos_count == 1 %}photo{% else %}photos{% endif %}</span>
+        </div>
+        <span class="catalog-card-arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
+  </section>
+
+  <section class="admin-section" aria-labelledby="admin-content-heading" data-admin-content-root>
+    <div class="section-header admin-section-header">
+      <h2 id="admin-content-heading" class="section-heading">Content</h2>
+      <div class="admin-actions">
+        <a class="btn-primary" href="/admin/posts/new">+ New post</a>
+        <a class="btn-secondary" href="/admin/pages/new">+ New page</a>
+      </div>
+    </div>
+
+    {% if items | length == 0 %}
+    <div class="empty-state admin-empty-state">
+      <h3>No posts or pages yet.</h3>
+      <p>Start with a draft article or a standalone page.</p>
+      <div class="admin-actions" style="justify-content:center;margin-top:0.85rem;">
+        <a class="btn-primary" href="/admin/posts/new">Create your first post</a>
+        <a class="btn-secondary" href="/admin/pages/new">New page</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="admin-toolbar">
+      <div class="tools-tabs admin-filter-tabs" role="tablist" aria-label="Filter content">
+        <button type="button" class="tool-tab-btn" role="tab" aria-selected="true" data-content-filter="all">All ({{ items | length }})</button>
+        <button type="button" class="tool-tab-btn" role="tab" aria-selected="false" data-content-filter="draft">Drafts ({{ draft_count }})</button>
+        <button type="button" class="tool-tab-btn" role="tab" aria-selected="false" data-content-filter="post">Posts ({{ post_count }})</button>
+        <button type="button" class="tool-tab-btn" role="tab" aria-selected="false" data-content-filter="page">Pages ({{ page_count }})</button>
+      </div>
+      <label class="sr-only" for="admin-content-search">Filter posts and pages</label>
+      <input id="admin-content-search" class="admin-search" type="search" placeholder="Search title or slug…" data-content-search>
+    </div>
+
+    <div class="post-list admin-entry-list" data-content-list>
+      {% for item in items %}
+      <article
+        class="admin-entry-card"
+        data-kind="{{ item.kind }}"
+        data-status="{{ item.status }}"
+        data-search="{{ item.title | lower }} {{ item.slug | lower }}"
+      >
+        <div class="admin-entry-main">
+          <a class="admin-entry-title" href="{{ item.edit_url }}">{{ item.title }}</a>
+          <div class="admin-entry-meta">
+            <span class="admin-kind">{{ item.kind }}</span>
+            <span>·</span>
+            <code>/{{ item.slug }}</code>
+            {% if item.updated_label %}
+            <span>·</span>
+            <span>{{ item.updated_label }}</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="admin-entry-side">
+          <span class="admin-badge admin-badge-{{ item.status }}">{{ item.status }}</span>
+          <div class="admin-row-actions">
+            <a class="btn-ghost" href="{{ item.edit_url }}">Edit</a>
+            <a class="btn-ghost" href="{{ item.preview_url }}">Preview</a>
+            {% if item.public_url %}
+            <a class="btn-ghost" href="{{ item.public_url }}" title="Open live page" aria-label="Open live page">↗</a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="admin-subtitle" data-content-empty hidden>No matching posts or pages.</p>
+    {% endif %}
+  </section>
 </section>
 {% endblock content %}
