@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack-lg">
+  <section aria-labelledby="home-heading">
+    <div class="section-header">
+      <h1 id="home-heading" class="section-heading">Hey there. 👋</h1>
+      <a class="ghost-link" href="/about">More about me <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="hero-intro">
+      {{ profile.home_intro_html | safe }}
+    </p>
+  </section>
+
+  <section aria-labelledby="latest-posts-heading">
+    <div class="section-header">
+      <h2 id="latest-posts-heading" class="section-heading">Latest posts</h2>
+      <a class="ghost-link" href="/blog">All posts <span aria-hidden="true">→</span></a>
+    </div>
+
+    {% if posts | length == 0 %}
+    <div class="empty-state">
+      <h3>Nothing new on the blog yet.</h3>
+      <p>Check back soon.</p>
+    </div>
+    {% else %}
+    <div class="post-list">
+      {% for post in posts %}
+      <a class="post-card" href="{{ post.read_url }}">
+        <span class="post-card-title">{{ post.title }}</span>
+        <span class="post-card-date">Posted <time datetime="{{ post.published_at }}">{{ post.published_relative }}</time></span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  {% if features.newsletter %}
+  <section aria-labelledby="subscribe-heading">
+    <div class="section-header">
+      <h2 id="subscribe-heading" class="section-heading">Subscribe</h2>
+    </div>
+    <p style="margin-top:0;">
+      If you want to stay up to date with my latest posts you can sign up to my newsletter.
+      I promise I won't spam you. (To be honest, I'm not the best at keeping up with a newsletter schedule...)
+    </p>
+    {% set inline_form = true %}
+    {% set subscribe_title = "" %}
+    {% set subscribe_desc = "" %}
+    {% set form_id = "home" %}
+    {% include "partials/subscribe_card.html" %}
+  </section>
+  {% endif %}
+</div>
+{% endblock content %}

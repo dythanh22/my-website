@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-shell">
+  <header class="admin-header">
+    <div>
+      <h1>Admin Sign In</h1>
+      <p class="admin-subtitle">Sign in to manage drafts, media, and book suggestions.</p>
+    </div>
+  </header>
+
+  {% if error %}
+  <div class="alert-box alert-error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form class="admin-form" method="post" action="/admin/login">
+    <div class="admin-field">
+      <label for="admin-username">Username</label>
+      <input
+        id="admin-username"
+        name="username"
+        type="text"
+        value="{{ username }}"
+        required
+        autocomplete="username"
+        autofocus
+      >
+    </div>
+
+    <div class="admin-field">
+      <label for="admin-password">Password</label>
+      <input
+        id="admin-password"
+        name="password"
+        type="password"
+        required
+        autocomplete="current-password"
+      >
+    </div>
+
+    <div class="admin-actions">
+      <button type="submit" class="btn-primary">Sign in</button>
+    </div>
+  </form>
+</section>
+{% endblock content %}

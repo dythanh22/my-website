@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ meta_description }}">
+  {% if robots != "" %}
+  <meta name="robots" content="{{ robots }}">
+  {% endif %}
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta property="og:type" content="{{ og_type }}">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ meta_description }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:image" content="{{ og_image }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ page_title }}">
+  <meta name="twitter:description" content="{{ meta_description }}">
+  <meta name="twitter:image" content="{{ og_image }}">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/static/css/site.css">
+  {% block head_extra %}{% endblock head_extra %}
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("theme");
+        var dark = stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var cls = dark ? "dark" : "light";
+        document.documentElement.classList.add(cls);
+        document.documentElement.style.colorScheme = cls;
+      } catch (e) {}
+    })();
+  </script>
+  {% if json_ld != "" %}
+  <script type="application/ld+json">{{ json_ld | safe }}</script>
+  {% endif %}
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="avatar-link" href="/" aria-label="Home">
+        <img class="avatar-img" src="/avatar-small.jpg" alt="{{ site_name }}" width="34" height="34">
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
+        <a class="nav-link" href="/blog"{% if active_path == "/blog" %} aria-current="page"{% endif %}>Blog</a>
+        <a class="nav-link" href="/about"{% if active_path == "/about" %} aria-current="page"{% endif %}>About</a>
+        {% if features.books or features.bookmarks or features.tools or features.photos %}
+        <div class="lists-menu" data-lists-menu data-open="false">
+          <button type="button" class="lists-trigger" data-lists-trigger aria-haspopup="true" aria-expanded="false">
+            Lists <span aria-hidden="true">▾</span>
+          </button>
+          <div class="lists-dropdown" role="menu">
+            {% if features.books %}<a class="lists-item" role="menuitem" href="/books">Books</a>{% endif %}
+            {% if features.bookmarks %}<a class="lists-item" role="menuitem" href="/bookmarks">Bookmarks</a>{% endif %}
+            {% if features.tools %}<a class="lists-item" role="menuitem" href="/tools">Tools</a>{% endif %}
+            {% if features.photos %}<a class="lists-item" role="menuitem" href="/photos">Photos</a>{% endif %}
+          </div>
+        </div>
+        {% endif %}
+      </nav>
+
+      <button type="button" class="theme-btn" data-theme-toggle aria-label="Toggle color theme">
+        <span aria-hidden="true">◐</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="content" class="site-main">
+    <div class="container">
+      {% block content %}{% endblock content %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      {% if profile.contact_email != "" %}
+      <a class="footer-link" href="mailto:{{ profile.contact_email }}">Contact</a>
+      {% endif %}
+      <div class="social-links" aria-label="Social links">
+        {% for s in profile.socials %}
+        <a class="social-link" href="{{ s.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ s.label }}">{{ s.short }}</a>
+        {% endfor %}
+      </div>
+      <a class="footer-link" href="/privacy">Privacy</a>
+    </div>
+  </footer>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a class="mobile-nav-btn" href="/blog">Blog</a>
+    <a class="mobile-nav-btn" href="#mobile-drawer" data-drawer-open aria-expanded="false" aria-controls="mobile-drawer">Menu</a>
+    <button type="button" class="mobile-nav-btn" data-theme-toggle aria-label="Toggle color theme">Theme</button>
+  </nav>
+
+  <div class="drawer-backdrop" data-drawer-backdrop data-open="false"></div>
+  <div id="mobile-drawer" class="mobile-drawer" data-mobile-drawer data-open="false" role="dialog" aria-modal="true" aria-label="Navigation menu">
+    <div class="drawer-header">
+      <span class="drawer-title">Menu</span>
+      <a class="drawer-close" href="#content" data-drawer-close aria-label="Close menu">✕</a>
+    </div>
+    <div class="drawer-links">
+      <a class="drawer-link" href="/">Home</a>
+      <a class="drawer-link" href="/blog">Blog</a>
+      <a class="drawer-link" href="/about">About</a>
+      {% if features.books %}<a class="drawer-link" href="/books">Books</a>{% endif %}
+      {% if features.bookmarks %}<a class="drawer-link" href="/bookmarks">Bookmarks</a>{% endif %}
+      {% if features.tools %}<a class="drawer-link" href="/tools">Tools</a>{% endif %}
+      <a class="drawer-link" href="/privacy">Privacy</a>
+      {% if profile.contact_email != "" %}<a class="drawer-link" href="mailto:{{ profile.contact_email }}">Contact</a>{% endif %}
+    </div>
+    <div class="drawer-socials" aria-label="Social links">
+      {% for s in profile.socials %}
+      <a class="social-link" href="{{ s.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ s.label }}">{{ s.short }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <script src="/static/js/site.js" defer></script>
+  {% block scripts_extra %}{% endblock scripts_extra %}
+</body>
+</html>

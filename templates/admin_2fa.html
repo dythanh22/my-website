@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-shell">
+  <header class="admin-header">
+    <div>
+      <h1>Two-Factor Verification</h1>
+      <p class="admin-subtitle">Signed in as <strong>{{ username }}</strong>. Enter your 6-digit authenticator code or a one-time recovery code.</p>
+    </div>
+  </header>
+
+  {% if error %}
+  <div class="alert-box alert-error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form class="admin-form" method="post" action="/admin/2fa">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="admin-field">
+      <label for="admin-2fa-code">Authentication code or recovery code</label>
+      <input
+        id="admin-2fa-code"
+        name="code"
+        type="text"
+        inputmode="text"
+        autocomplete="one-time-code"
+        placeholder="123456 or XXXXX-XXXXX"
+        required
+        autofocus
+      >
+    </div>
+
+    <div class="admin-actions">
+      <button type="submit" class="btn-primary">Verify</button>
+    </div>
+  </form>
+
+  <form method="post" action="/admin/logout" style="margin-top:1.5rem;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="btn-secondary">Cancel and sign out</button>
+  </form>
+</section>
+{% endblock content %}

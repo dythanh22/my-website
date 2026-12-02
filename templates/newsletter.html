@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="newsletter-page" aria-labelledby="newsletter-heading">
+  <h1 id="newsletter-heading" class="hero-title">Newsletter</h1>
+  <p class="newsletter-lead">
+    Helpful tools, thoughtful articles and other findings from the web. From my desk to yours.
+  </p>
+
+  <div class="newsletter-form-wrap">
+    {% set inline_form = true %}
+    {% set subscribe_title = "" %}
+    {% set subscribe_desc = "" %}
+    {% set form_id = "newsletter-page" %}
+    {% include "partials/subscribe_card.html" %}
+  </div>
+
+  {% if preview_embed_url != "" %}
+  <div class="newsletter-preview-area" data-newsletter-preview-root>
+    <a
+      href="#newsletter-preview-frame"
+      class="ghost-link newsletter-preview-btn"
+      data-newsletter-preview-open
+    >…or see how it looks first</a>
+
+    <div id="newsletter-preview-frame" class="newsletter-preview-box" data-newsletter-preview-box>
+      <div class="newsletter-email-header">
+        <img class="avatar-img" src="/avatar-small.jpg" alt="" width="34" height="34">
+        <div class="newsletter-email-meta">
+          <div><span class="meta-label">From:</span> {{ site_name }}</div>
+          <div><span class="meta-label">To:</span> you@email.com</div>
+        </div>
+      </div>
+      <div class="newsletter-iframe-wrap">
+        <iframe
+          width="100%"
+          height="500"
+          title="Newsletter preview"
+          loading="lazy"
+          src="{{ preview_embed_url }}"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock content %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack-lg">
+  <section>
+    <h1 class="hero-title">About</h1>
+    <p class="hero-subtitle">Learn more about me</p>
+    <div class="stack-md">
+      {% for paragraph in profile.about_intro_paragraphs_html %}
+      <p style="margin:0;">{{ paragraph | safe }}</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if experience | length > 0 %}
+  <section aria-labelledby="experience-heading">
+    <div class="section-header">
+      <h2 id="experience-heading" class="section-heading">Experience</h2>
+    </div>
+    <div class="experience-list">
+      {% for item in experience %}
+      <article class="experience-card">
+        <img
+          class="experience-logo"
+          src="/static/images/companies/{{ item.logo }}.jpg"
+          alt="{{ item.company }}"
+          width="48"
+          height="48"
+          loading="lazy"
+          decoding="async"
+        >
+        <div class="experience-body">
+          <h3 class="experience-company">{{ item.company }}</h3>
+          <p class="experience-desc">{{ item.description }}</p>
+          <div class="experience-meta">{{ item.role }} :: {{ item.date }}</div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if likes | length > 0 %}
+  <section aria-labelledby="like-heading">
+    <div class="section-header">
+      <h2 id="like-heading" class="section-heading">Like 😁</h2>
+    </div>
+    <div class="tags-wrap">
+      {% for tag in likes %}
+      <span class="interest-tag is-like">{{ tag }}</span>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if dislikes | length > 0 %}
+  <section aria-labelledby="dislike-heading">
+    <div class="section-header">
+      <h2 id="dislike-heading" class="section-heading">Dislike 😒</h2>
+    </div>
+    <div class="tags-wrap">
+      {% for tag in dislikes %}
+      <span class="interest-tag">{{ tag }}</span>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if profile.about_page_paragraphs_html | length > 0 %}
+  <section aria-labelledby="about-page-heading">
+    <div class="section-header">
+      <h2 id="about-page-heading" class="section-heading">About this page</h2>
+    </div>
+    <div class="stack-md">
+      {% for paragraph in profile.about_page_paragraphs_html %}
+      <p style="margin:0;">{{ paragraph | safe }}</p>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock content %}

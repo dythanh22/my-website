@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-shell">
+  <header class="admin-header">
+    <div>
+      <h1>Book Suggestions</h1>
+      <p class="admin-subtitle">Submitted via <code>POST /api/sendSuggestion</code></p>
+    </div>
+    <div class="admin-actions">
+      <a class="btn-secondary" href="/admin">Back to dashboard</a>
+    </div>
+  </header>
+
+  {% if suggestions | length == 0 %}
+  <p class="admin-subtitle" style="margin-top:1.5rem;">No book suggestions yet.</p>
+  {% else %}
+  <div class="admin-table-wrap" tabindex="0" style="margin-top:1.5rem;">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">Title</th>
+          <th scope="col">Author</th>
+          <th scope="col">Message</th>
+          <th scope="col">Received</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in suggestions %}
+        <tr>
+          <td><strong>{{ item.title }}</strong></td>
+          <td>{{ item.author }}</td>
+          <td>{{ item.message | default(value="") }}</td>
+          <td><code>{{ item.created_at }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock content %}

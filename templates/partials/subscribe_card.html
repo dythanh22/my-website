@@ -1,0 +1,28 @@
+<div class="subscribe-card{% if inline_form %} is-inline{% endif %}" data-subscribe-root>
+  {% if subscribe_title %}
+  <h2 class="notion-h3" style="margin-top:0;margin-bottom:0.4rem;">{{ subscribe_title }}</h2>
+  {% endif %}
+  {% if subscribe_desc %}
+  <p style="margin:0;color:var(--text-muted);font-size:0.95rem;">{{ subscribe_desc }}</p>
+  {% endif %}
+  <form class="subscribe-form" data-subscribe-form action="/api/addSubscriber" method="post" novalidate>
+    <label class="sr-only" for="subscribe-email-{{ form_id }}">Email address</label>
+    <input
+      id="subscribe-email-{{ form_id }}"
+      class="subscribe-input"
+      type="email"
+      name="email"
+      required
+      autocomplete="email"
+      inputmode="email"
+      spellcheck="false"
+      placeholder="you@email.com"
+    >
+    <input class="hp-field" type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="subscribe-submit" type="submit" data-subscribe-btn>Subscribe</button>
+  </form>
+  <div class="form-alert is-success" data-subscribe-success role="status" tabindex="-1" hidden>
+    Success! Now check your email to confirm your subscription.
+  </div>
+  <div class="form-alert is-error" data-subscribe-error role="alert" hidden></div>
+</div>

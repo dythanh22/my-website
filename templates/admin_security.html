@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-shell">
+  <header class="admin-header">
+    <div>
+      <h1>Security &amp; Two-Factor Auth</h1>
+      <p class="admin-subtitle">Account: <strong>{{ username }}</strong></p>
+    </div>
+    <div class="admin-actions">
+      <a class="btn-secondary" href="/admin">Back to dashboard</a>
+    </div>
+  </header>
+
+  {% if error %}
+  <div class="alert-box alert-error" role="alert">{{ error }}</div>
+  {% endif %}
+  {% if notice %}
+  <div class="alert-box alert-success" role="status">{{ notice }}</div>
+  {% endif %}
+
+  {% if new_recovery_codes | length > 0 %}
+  <section class="admin-panel" aria-labelledby="recovery-codes-heading">
+    <h2 id="recovery-codes-heading">One-Time Recovery Codes</h2>
+    <p class="admin-subtitle">Save these codes now. Each code can be used once if you lose access to your authenticator app.</p>
+    <ul class="admin-code-grid">
+      {% for rc in new_recovery_codes %}
+      <li><code>{{ rc }}</code></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if totp_enabled %}
+  <section class="admin-panel" aria-labelledby="totp-enabled-heading" style="margin-top:1.5rem;">
+    <h2 id="totp-enabled-heading">TOTP 2FA is Enabled</h2>
+    <p class="admin-subtitle">Remaining unused recovery codes: <strong>{{ remaining_recovery_codes }}</strong></p>
+
+    <form class="admin-form" method="post" action="/admin/security/2fa/disable" style="margin-top:1rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="admin-field">
+        <label for="disable-2fa-password">Confirm current password to disable 2FA</label>
+        <input id="disable-2fa-password" name="password" type="password" required autocomplete="current-password">
+      </div>
+
+      <div class="admin-actions">
+        <button type="submit" class="btn-secondary">Disable 2FA</button>
+      </div>
+    </form>
+  </section>
+  {% elif not key_configured %}
+  <section class="admin-panel" style="margin-top:1.5rem;">
+    <h2>TOTP Encryption Key Required</h2>
+    <p class="admin-subtitle">Set the <code>ADMIN_TOTP_KEY</code> environment variable on the server to enable encrypted TOTP 2FA.</p>
+  </section>
+  {% else %}
+  <section class="admin-panel" aria-labelledby="totp-setup-heading" style="margin-top:1.5rem;">
+    <h2 id="totp-setup-heading">Enable TOTP Two-Factor Authentication</h2>
+    <p class="admin-subtitle">Add this secret key to your authenticator app (1Password, Bitwarden, Google Authenticator), then enter the 6-digit code below.</p>
+
+    <div class="admin-secret-box">
+      <div><strong>Secret (Base32):</strong> <code data-totp-secret>{{ pending_secret }}</code></div>
+      <div style="margin-top:0.5rem;word-break:break-all;"><strong>URI:</strong> <code>{{ otpauth_uri }}</code></div>
+    </div>
+
+    <form class="admin-form" method="post" action="/admin/security/2fa/enable" style="margin-top:1rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="secret_base32" value="{{ pending_secret }}">
+
+      <div class="admin-field">
+        <label for="enable-2fa-code">6-digit authenticator code</label>
+        <input id="enable-2fa-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required placeholder="123456">
+      </div>
+
+      <div class="admin-actions">
+        <button type="submit" class="btn-primary">Confirm and enable 2FA</button>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+</section>
+{% endblock content %}

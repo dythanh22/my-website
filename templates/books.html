@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack-md">
+  <section class="page-hero-center">
+    <h1 class="hero-title">Books</h1>
+    <p class="hero-subtitle">Take a stroll through my bookshelf</p>
+  </section>
+
+  <section data-books-root data-active-filter="{{ active_filter }}" aria-label="Bookshelf">
+    <div class="segment-group" role="tablist" aria-label="Filter books">
+      <a
+        href="/books"
+        role="tab"
+        class="segment-item"
+        data-book-tab="all"
+        aria-selected="{% if active_filter == 'all' %}true{% else %}false{% endif %}"
+        aria-controls="books-panel-all"
+      >
+        <span aria-hidden="true">📖</span> All
+      </a>
+      <a
+        href="/books?filter=favorites"
+        role="tab"
+        class="segment-item"
+        data-book-tab="favorites"
+        aria-selected="{% if active_filter == 'favorites' %}true{% else %}false{% endif %}"
+        aria-controls="books-panel-favorites"
+      >
+        <span aria-hidden="true">♥</span> Favorites
+      </a>
+    </div>
+
+    <div id="books-panel-all" role="tabpanel" data-book-panel="all"{% if active_filter != 'all' %} hidden{% endif %}>
+      {% if all_books | length == 0 %}
+      <div class="empty-state" style="margin-top:2rem;">
+        <h2>No books here yet.</h2>
+        <p>I’m probably still reading one.</p>
+      </div>
+      {% else %}
+      <div class="books-grid">
+        {% for book in all_books %}
+        <a class="book-card" href="{{ book.goodreads_url }}" target="_blank" rel="noopener noreferrer">
+          <div class="book-cover-box">
+            <img
+              class="book-cover-img"
+              src="{{ book.proxy_cover_url }}"
+              data-durable-src="{{ book.durable_cover_url }}"
+              alt=""
+              width="90"
+              height="135"
+              loading="{% if book.eager %}eager{% else %}lazy{% endif %}"
+              decoding="async"
+              {% if book.high_priority %}fetchpriority="high"{% endif %}
+            >
+            <span class="book-cover-fallback" aria-hidden="true" hidden>📖</span>
+          </div>
+          <div class="book-card-body">
+            <div>
+              <div class="book-title">{{ book.title }}</div>
+              <div class="book-author">{{ book.author }}</div>
+            </div>
+            <div>
+              <div class="book-stars" aria-label="Rated {{ book.rating }} out of 5">
+                {% for i in range(end=5) %}{% if i < book.rating %}★{% else %}☆{% endif %}{% endfor %}
+              </div>
+              {% if book.date_relative != "" %}
+              <div class="book-date">{{ book.date_relative }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div id="books-panel-favorites" role="tabpanel" data-book-panel="favorites"{% if active_filter != 'favorites' %} hidden{% endif %}>
+      {% if favorite_books | length == 0 %}
+      <div class="empty-state" style="margin-top:2rem;">
+        <h2>No favorites yet.</h2>
+        <p>I haven’t marked any.</p>
+      </div>
+      {% else %}
+      <div class="books-grid">
+        {% for book in favorite_books %}
+        <a class="book-card" href="{{ book.goodreads_url }}" target="_blank" rel="noopener noreferrer">
+          <div class="book-cover-box">
+            <img
+              class="book-cover-img"
+              src="{{ book.proxy_cover_url }}"
+              data-durable-src="{{ book.durable_cover_url }}"
+              alt=""
+              width="90"
+              height="135"
+              loading="{% if book.eager %}eager{% else %}lazy{% endif %}"
+              decoding="async"
+              {% if book.high_priority %}fetchpriority="high"{% endif %}
+            >
+            <span class="book-cover-fallback" aria-hidden="true" hidden>📖</span>
+          </div>
+          <div class="book-card-body">
+            <div>
+              <div class="book-title">{{ book.title }}</div>
+              <div class="book-author">{{ book.author }}</div>
+            </div>
+            <div>
+              <div class="book-stars" aria-label="Rated {{ book.rating }} out of 5">
+                {% for i in range(end=5) %}{% if i < book.rating %}★{% else %}☆{% endif %}{% endfor %}
+              </div>
+              {% if book.date_relative != "" %}
+              <div class="book-date">{{ book.date_relative }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock content %}

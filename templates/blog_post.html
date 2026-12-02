@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if is_preview %}
+<div class="alert-box alert-success" role="status" style="margin-bottom:1.5rem;">
+  Admin preview ({{ post.status }}). <a href="/admin/posts/{{ post.id }}">Return to editor</a>
+</div>
+{% endif %}
+<article data-reading-target>
+  {% if cover_video_embed %}
+  <div class="article-cover">
+    <div class="aspect-video">
+      <iframe
+        src="{{ cover_video_embed }}"
+        title="{{ post.title }}"
+        loading="eager"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+    </div>
+  </div>
+  {% elif post.cover_media_sha256 %}
+  <div class="article-cover">
+    <img
+      src="/media/{{ post.cover_media_sha256 }}"
+      alt="{{ post.title }}"
+      width="{{ post.cover_media_width | default(value=1200) }}"
+      height="{{ post.cover_media_height | default(value=675) }}"
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+    >
+  </div>
+  {% endif %}
+
+  <h1 class="article-title">{{ post.title }}</h1>
+
+  <div class="author-card">
+    <div class="author-info">
+      <img class="avatar-img" src="/avatar-small.jpg" alt="{{ site_name }}" width="34" height="34">
+      <div>
+        <div class="author-name">{{ site_name }}</div>
+        {% if post.published_at %}
+        <time class="author-date" datetime="{{ post.published_at }}">{{ published_display }}</time>
+        {% endif %}
+      </div>
+    </div>
+    <button type="button" class="copy-link-btn" data-copy-url="{{ share_url }}">Copy link</button>
+  </div>
+
+  {{ post.body_html | safe }}
+</article>
+
+{% if features.newsletter %}
+<section style="margin-top:3rem;" aria-label="Newsletter signup">
+  {% set inline_form = false %}
+  {% set subscribe_title = "Subscribe to my blog" %}
+  {% set subscribe_desc = "Helpful tools, thoughtful articles and other findings from the web. From my desk to yours." %}
+  {% set form_id = "blog-post" %}
+  {% include "partials/subscribe_card.html" %}
+</section>
+{% endif %}
+
+<div class="reading-progress" aria-hidden="true">
+  <div class="reading-progress-fill" data-reading-progress></div>
+</div>
+{% endblock content %}

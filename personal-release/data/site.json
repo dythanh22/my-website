@@ -1,0 +1,32 @@
+{
+  "site_name": "Alex Nguyen",
+  "short_name": "Alex Nguyen",
+  "job_title": "Software Engineer",
+  "home_title": "Alex Nguyen – Personal Website",
+  "home_description": "Alex Nguyen — Software Engineer. Notes, reading lists, tools, and photography.",
+  "about_description": "About Alex Nguyen: work experience, interests, and how this self-hosted Rust website is built.",
+  "feed_description": "Notes, essays, and findings from the web.",
+  "contact_email": "hello@alexnguyen.example",
+  "theme_color": "#3182CE",
+  "home_intro_html": "I'm Alex. I build resilient web software and write occasional <a href=\"/blog\">articles</a>, track <a href=\"/books\">books</a>, and collect <a href=\"/bookmarks\">bookmarks</a>.",
+  "about_intro_paragraphs_html": [
+    "I enjoy building calm, fast software systems that stay easy to operate for years.",
+    "Outside work, I spend time reading, exploring photography, and tinkering with self-hosted services."
+  ],
+  "about_page_paragraphs_html": [
+    "This website is self-hosted and powered by Rust (Axum, Tera, SQLite) with minimal client-side JavaScript.",
+    "All posts, media, and reading lists are stored locally in SQLite so the site stays fast and independent."
+  ],
+  "socials": [
+    { "label": "GitHub", "short": "GH", "url": "https://github.com/alexnguyen-example" },
+    { "label": "LinkedIn", "short": "in", "url": "https://www.linkedin.com/in/alexnguyen-example/" }
+  ],
+  "newsletter_preview_url": "",
+  "features": {
+    "books": true,
+    "tools": true,
+    "bookmarks": true,
+    "photos": true,
+    "newsletter": true
+  }
+}

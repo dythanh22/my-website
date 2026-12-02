@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack-md">
+  <section class="page-hero-center">
+    <h1 class="hero-title">Photos</h1>
+    <p class="hero-subtitle">Photographs from trips</p>
+  </section>
+
+  <section aria-label="Photo trips">
+    {% if trips | length == 0 %}
+    <div class="empty-state">
+      <h2>No photos yet.</h2>
+    </div>
+    {% else %}
+    <div class="photos-trips-stack">
+      {% for trip in trips %}
+      <div class="photo-trip" data-photo-trip data-trip-name="{{ trip.trip }}" data-trip-photos="{{ trip.photos_json }}">
+        <h2 class="photo-trip-heading">{{ trip.trip }}</h2>
+        <div class="photo-columns">
+          {% for col in trip.columns %}
+          <div class="photo-column">
+            {% for tile in col %}
+            <button
+              type="button"
+              class="photo-tile-btn"
+              data-photo-open="{{ tile.index }}"
+              aria-label="Open photo: {{ tile.alt }}"
+            >
+              <img
+                class="photo-tile-img"
+                src="{{ tile.image_url }}"
+                alt="{{ tile.alt }}"
+                width="{{ tile.width }}"
+                height="{{ tile.height }}"
+                loading="{% if tile.eager %}eager{% else %}lazy{% endif %}"
+                decoding="async"
+                {% if tile.high_priority %}fetchpriority="high"{% endif %}
+              >
+            </button>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<div
+  id="photo-lightbox"
+  class="photo-lightbox"
+  data-photo-lightbox
+  data-open="false"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Photo viewer"
+  hidden
+>
+  <button type="button" class="lightbox-btn lightbox-close" data-lightbox-close aria-label="Close">✕</button>
+  <button type="button" class="lightbox-btn lightbox-prev" data-lightbox-prev aria-label="Previous photo">‹</button>
+  <button type="button" class="lightbox-btn lightbox-next" data-lightbox-next aria-label="Next photo">›</button>
+  <img class="lightbox-img" data-lightbox-img src="" alt="">
+  <p class="lightbox-caption" data-lightbox-caption></p>
+</div>
+{% endblock content %}

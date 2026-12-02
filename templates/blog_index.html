@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack-md">
+  <section>
+    <h1 class="hero-title">Blog</h1>
+    <p class="hero-subtitle">Helpful tools, thoughtful articles and other findings from the web.</p>
+
+    {% if features.newsletter %}
+    {% set inline_form = true %}
+    {% set subscribe_title = "" %}
+    {% set subscribe_desc = "" %}
+    {% set form_id = "blog-index" %}
+    {% include "partials/subscribe_card.html" %}
+    {% endif %}
+  </section>
+
+  <section aria-label="Published articles">
+    {% if posts | length == 0 %}
+    <div class="empty-state">
+      <h2>Nothing new on the blog yet.</h2>
+      <p>Check back soon.</p>
+    </div>
+    {% else %}
+    <div class="post-list">
+      {% for post in posts %}
+      <a class="post-card" href="{{ post.read_url }}">
+        <span class="post-card-title">{{ post.title }}</span>
+        <span class="post-card-date">Posted <time datetime="{{ post.published_at }}">{{ post.published_relative }}</time></span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock content %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-shell">
+  <header class="admin-header">
+    <div>
+      <h1>{% if is_new %}New Post{% else %}Edit Post{% endif %}</h1>
+      <p class="admin-subtitle">Signed in as <strong>{{ username }}</strong></p>
+    </div>
+    <div class="admin-actions">
+      <a class="btn-secondary" href="/admin">Back to dashboard</a>
+      {% if preview_url %}
+      <a class="btn-secondary" href="{{ preview_url }}">Preview</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if error %}
+  <div class="alert-box alert-error" role="alert">{{ error }}</div>
+  {% endif %}
+  {% if notice %}
+  <div class="alert-box alert-success" role="status">{{ notice }}</div>
+  {% endif %}
+
+  <form class="admin-form" method="post" action="{% if is_new %}/admin/posts/new{% else %}/admin/posts/{{ post_id }}{% endif %}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if not is_new %}
+    <input type="hidden" name="expected_modified_at" value="{{ expected_modified_at }}">
+    {% endif %}
+
+    <div class="admin-field">
+      <label for="post-title">Title</label>
+      <input id="post-title" name="title" type="text" value="{{ title }}" required>
+    </div>
+
+    <div class="admin-field">
+      <label for="post-slug">Slug</label>
+      <input id="post-slug" name="slug" type="text" value="{{ slug }}" placeholder="auto-generated-from-title">
+    </div>
+
+    <div class="admin-field">
+      <label for="post-description">Description</label>
+      <input id="post-description" name="description" type="text" value="{{ description }}">
+    </div>
+
+    <div class="admin-field">
+      <label for="post-status">Status</label>
+      <select id="post-status" name="status">
+        <option value="draft" {% if status == "draft" %}selected{% endif %}>Draft (hidden publicly)</option>
+        <option value="published" {% if status == "published" %}selected{% endif %}>Published (live + RSS + OG)</option>
+      </select>
+    </div>
+
+    {% if is_structured_body %}
+    <input type="hidden" name="body_mode" value="preserve">
+    <div class="admin-panel" role="note" style="margin:0.5rem 0 1rem;">
+      <strong>Structured body preserved</strong> ({{ structured_summary }}).
+      <p class="admin-subtitle" style="margin:0.35rem 0 0;">
+        Editing title, slug, description, status, or cover image keeps all existing blocks, images, tables, videos, links, code blocks, and heading anchors intact.
+      </p>
+      <details style="margin-top:0.75rem;">
+        <summary>Inspect preserved structured blocks (read-only)</summary>
+        <pre class="codeblock-pre" tabindex="0" style="margin-top:0.5rem;max-height:18rem;overflow:auto;"><code>{{ body_blocks_json }}</code></pre>
+      </details>
+    </div>
+    {% else %}
+    <input type="hidden" name="body_mode" value="plain">
+    <div class="admin-field">
+      <label for="post-body">Body (blank lines separate paragraphs; use <code>##</code> for H2, <code>###</code> for H3, <code>&gt;</code> for callout)</label>
+      <textarea id="post-body" name="body_text" rows="12">{{ body_text }}</textarea>
+    </div>
+    {% endif %}
+
+    <div class="admin-actions">
+      <button type="submit" class="btn-primary">{% if is_new %}Create post{% else %}Save changes{% endif %}</button>
+    </div>
+  </form>
+
+  {% if not is_new %}
+  <section class="admin-panel" aria-labelledby="cover-upload-heading" style="margin-top:2.5rem;">
+    <h2 id="cover-upload-heading">Cover Image</h2>
+    {% if cover_media_sha256 %}
+    <div style="margin:1rem 0;">
+      <img src="/media/{{ cover_media_sha256 }}" alt="Current cover" style="max-width:360px;height:auto;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);">
+    </div>
+    {% endif %}
+
+    <form class="admin-form" method="post" action="/admin/posts/{{ post_id }}/cover" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="admin-field">
+        <label for="cover-file">Upload new cover (PNG, JPEG, WebP, GIF · max 10 MiB · EXIF normalized &amp; stripped, ICC preserved)</label>
+        <input id="cover-file" name="cover" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
+      </div>
+
+      <div class="admin-field">
+        <label for="cover-alt">Alt text (optional)</label>
+        <input id="cover-alt" name="alt_text" type="text" placeholder="Describe the cover image">
+      </div>
+
+      <div class="admin-actions">
+        <button type="submit" class="btn-secondary">Upload cover</button>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+</section>
+{% endblock content %}

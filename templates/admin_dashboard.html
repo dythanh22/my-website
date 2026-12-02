@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-shell">
+  <header class="admin-header">
+    <div>
+      <h1>Admin</h1>
+      <p class="admin-subtitle">Signed in as <strong>{{ username }}</strong> · 2FA: {% if totp_enabled %}Enabled{% else %}Disabled{% endif %}</p>
+    </div>
+    <div class="admin-actions">
+      <a class="btn-primary" href="/admin/posts/new">New post</a>
+      <a class="btn-secondary" href="/admin/suggestions">Book suggestions ({{ suggestion_count }})</a>
+      <a class="btn-secondary" href="/admin/security">Security &amp; 2FA</a>
+      <form method="post" action="/admin/logout" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn-secondary">Sign out</button>
+      </form>
+    </div>
+  </header>
+
+  <h2 style="margin-top:2rem;">Content</h2>
+  {% if items | length == 0 %}
+  <p class="admin-subtitle">No posts or pages yet.</p>
+  {% else %}
+  <div class="admin-table-wrap" tabindex="0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">Title</th>
+          <th scope="col">Kind</th>
+          <th scope="col">Status</th>
+          <th scope="col">Slug</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><strong>{{ item.title }}</strong></td>
+          <td>{{ item.kind }}</td>
+          <td><span class="admin-badge admin-badge-{{ item.status }}">{{ item.status }}</span></td>
+          <td><code>{{ item.slug }}</code></td>
+          <td class="admin-row-actions">
+            <a href="{{ item.edit_url }}">Edit</a>
+            <a href="{{ item.preview_url }}">Preview</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock content %}

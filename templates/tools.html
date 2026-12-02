@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack-md">
+  <section class="page-hero-center">
+    <h1 class="hero-title">Tools</h1>
+    <p class="hero-subtitle">All the great apps and tools that make my life easier and more fun</p>
+  </section>
+
+  <section data-tools-root data-active-tab="{{ active_tab }}" aria-label="Tools by platform">
+    <div class="tools-tabs" role="tablist" aria-label="Tool platforms">
+      {% for tab in tabs %}
+      <a
+        href="/tools?tab={{ tab.id }}"
+        role="tab"
+        class="tool-tab-btn"
+        data-tool-tab="{{ tab.id }}"
+        aria-selected="{% if active_tab == tab.id %}true{% else %}false{% endif %}"
+        aria-controls="tools-panel-{{ tab.id }}"
+      >{{ tab.label }}</a>
+      {% endfor %}
+    </div>
+
+    {% for tab in tabs %}
+    <div
+      id="tools-panel-{{ tab.id }}"
+      role="tabpanel"
+      data-tool-panel="{{ tab.id }}"
+      {% if active_tab != tab.id %}hidden{% endif %}
+    >
+      {% if tab.tools | length == 0 %}
+      <div class="empty-state" style="margin-top:2rem;">
+        <h2>{{ tab.empty_title }}</h2>
+        <p>{{ tab.empty_description }}</p>
+      </div>
+      {% else %}
+      <div class="tools-grid">
+        {% for tool in tab.tools %}
+        <a class="tool-card" href="{{ tool.link }}">
+          <div class="tool-icon-wrap">
+            <span class="tool-icon-tint" style="background-color: {{ tool.icon_tint }};" aria-hidden="true"></span>
+            {% if tool.icon_url %}
+            <img
+              class="tool-icon-img"
+              src="{{ tool.icon_url }}"
+              alt=""
+              width="36"
+              height="36"
+              loading="lazy"
+              decoding="async"
+            >
+            {% else %}
+            <span class="tool-icon-placeholder" aria-hidden="true"></span>
+            {% endif %}
+          </div>
+          <div class="tool-card-body">
+            <div class="tool-name">{{ tool.name }}</div>
+            <div class="tool-desc">{{ tool.description }}</div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock content %}

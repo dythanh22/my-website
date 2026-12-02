@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stack-md">
+  <section class="page-hero-center">
+    <h1 class="hero-title">Bookmarks</h1>
+    <p class="hero-subtitle">Discoveries from the World Wide Web</p>
+  </section>
+
+  <section aria-label="Saved bookmarks">
+    {% if bookmarks | length == 0 %}
+    <div class="empty-state">
+      <h2>No bookmarks here yet.</h2>
+      <p>I’m still collecting things worth saving.</p>
+    </div>
+    {% else %}
+    <div class="bookmarks-grid">
+      {% for bm in bookmarks %}
+      <a class="bookmark-card" href="{{ bm.link }}" target="_blank" rel="noopener noreferrer">
+        <div class="bookmark-cover">
+          {% if bm.cover_src %}
+          <img
+            src="{{ bm.cover_src }}"
+            alt="{{ bm.title }}"
+            loading="{% if bm.eager %}eager{% else %}lazy{% endif %}"
+            decoding="async"
+            {% if bm.eager %}fetchpriority="high"{% endif %}
+          >
+          {% endif %}
+        </div>
+        <div class="bookmark-body">
+          <div class="bookmark-title">{{ bm.title }}</div>
+          <div class="bookmark-meta">
+            <span class="bookmark-type">{{ bm.bookmark_type }}</span>
+            <span>– {{ bm.created_relative }}</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock content %}
