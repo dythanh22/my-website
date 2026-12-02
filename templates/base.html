@@ -20,7 +20,7 @@
   <meta name="twitter:image" content="{{ og_image }}">
   <link rel="icon" href="/favicon.ico">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/static/css/site.css">
+  <link rel="stylesheet" href="/static/css/site.css?v=4">
   {% block head_extra %}{% endblock head_extra %}
   <script>
     (function () {
@@ -50,22 +50,29 @@
         <a class="nav-link" href="/blog"{% if active_path == "/blog" %} aria-current="page"{% endif %}>Blog</a>
         <a class="nav-link" href="/about"{% if active_path == "/about" %} aria-current="page"{% endif %}>About</a>
         {% if features.books or features.bookmarks or features.tools or features.photos %}
+        {% set is_lists_active = active_path == "/books" or active_path == "/bookmarks" or active_path == "/tools" or active_path == "/photos" %}
         <div class="lists-menu" data-lists-menu data-open="false">
-          <button type="button" class="lists-trigger" data-lists-trigger aria-haspopup="true" aria-expanded="false">
+          <button type="button" class="lists-trigger{% if is_lists_active %} is-active{% endif %}" data-lists-trigger aria-haspopup="true" aria-expanded="false"{% if is_lists_active %} aria-current="true"{% endif %}>
             Lists <span aria-hidden="true">▾</span>
           </button>
           <div class="lists-dropdown" role="menu">
-            {% if features.books %}<a class="lists-item" role="menuitem" href="/books">Books</a>{% endif %}
-            {% if features.bookmarks %}<a class="lists-item" role="menuitem" href="/bookmarks">Bookmarks</a>{% endif %}
-            {% if features.tools %}<a class="lists-item" role="menuitem" href="/tools">Tools</a>{% endif %}
-            {% if features.photos %}<a class="lists-item" role="menuitem" href="/photos">Photos</a>{% endif %}
+            {% if features.books %}<a class="lists-item" role="menuitem" href="/books"{% if active_path == "/books" %} aria-current="page"{% endif %}>Books</a>{% endif %}
+            {% if features.bookmarks %}<a class="lists-item" role="menuitem" href="/bookmarks"{% if active_path == "/bookmarks" %} aria-current="page"{% endif %}>Bookmarks</a>{% endif %}
+            {% if features.tools %}<a class="lists-item" role="menuitem" href="/tools"{% if active_path == "/tools" %} aria-current="page"{% endif %}>Tools</a>{% endif %}
+            {% if features.photos %}<a class="lists-item" role="menuitem" href="/photos"{% if active_path == "/photos" %} aria-current="page"{% endif %}>Photos</a>{% endif %}
           </div>
         </div>
         {% endif %}
       </nav>
 
-      <button type="button" class="theme-btn" data-theme-toggle aria-label="Toggle color theme">
-        <span aria-hidden="true">◐</span>
+      <button type="button" class="theme-btn" data-theme-toggle aria-label="Toggle color theme" title="Toggle color theme">
+        <svg class="theme-icon theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="theme-icon theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
       </button>
     </div>
   </header>
@@ -83,7 +90,20 @@
       {% endif %}
       <div class="social-links" aria-label="Social links">
         {% for s in profile.socials %}
-        <a class="social-link" href="{{ s.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ s.label }}">{{ s.short }}</a>
+        {% set slabel = s.label | lower %}
+        <a class="social-link" href="{{ s.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ s.label }}" title="{{ s.label }}">
+          {% if "github" in slabel %}
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          {% elif "linkedin" in slabel %}
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3V9zm7 0h3.8v1.65h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.6c0-1.34-.03-3.06-1.87-3.06-1.87 0-2.15 1.46-2.15 2.96V21h-4V9z"/></svg>
+          {% elif "twitter" in slabel or slabel == "x" %}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          {% elif "youtube" in slabel %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+          {% else %}
+          {{ s.short }}
+          {% endif %}
+        </a>
         {% endfor %}
       </div>
       <a class="footer-link" href="/privacy">Privacy</a>
@@ -109,6 +129,7 @@
       {% if features.books %}<a class="drawer-link" href="/books">Books</a>{% endif %}
       {% if features.bookmarks %}<a class="drawer-link" href="/bookmarks">Bookmarks</a>{% endif %}
       {% if features.tools %}<a class="drawer-link" href="/tools">Tools</a>{% endif %}
+      {% if features.photos %}<a class="drawer-link" href="/photos">Photos</a>{% endif %}
       <a class="drawer-link" href="/privacy">Privacy</a>
       {% if profile.contact_email != "" %}<a class="drawer-link" href="mailto:{{ profile.contact_email }}">Contact</a>{% endif %}
     </div>
@@ -119,7 +140,7 @@
     </div>
   </div>
 
-  <script src="/static/js/site.js" defer></script>
+  <script src="/static/js/site.js?v=4" defer></script>
   {% block scripts_extra %}{% endblock scripts_extra %}
 </body>
 </html>

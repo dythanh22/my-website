@@ -20,6 +20,7 @@
     <div class="experience-list">
       {% for item in experience %}
       <article class="experience-card">
+        {% if item.logo != "" %}
         <img
           class="experience-logo"
           src="/static/images/companies/{{ item.logo }}.jpg"
@@ -29,6 +30,9 @@
           loading="lazy"
           decoding="async"
         >
+        {% else %}
+        <div class="experience-logo experience-logo-fallback" aria-hidden="true">{{ item.company | truncate(length=1, end="") | upper }}</div>
+        {% endif %}
         <div class="experience-body">
           <h3 class="experience-company">{{ item.company }}</h3>
           <p class="experience-desc">{{ item.description }}</p>

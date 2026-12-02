@@ -119,5 +119,35 @@
       {% endif %}
     </div>
   </section>
+
+  <section aria-label="Book suggestion" class="book-suggest-section">
+    <details class="book-suggest-box">
+      <summary class="book-suggest-summary">
+        <span>Have a great book to recommend?</span>
+        <span class="book-suggest-cta">Suggest a book →</span>
+      </summary>
+      <form class="book-suggest-form" data-book-suggestion-form>
+        <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="book-suggest-grid">
+          <div class="book-suggest-field">
+            <label for="suggest-title">Book title</label>
+            <input id="suggest-title" name="title" type="text" required maxlength="200" placeholder="e.g. Designing Data-Intensive Applications">
+          </div>
+          <div class="book-suggest-field">
+            <label for="suggest-author">Author</label>
+            <input id="suggest-author" name="author" type="text" required maxlength="200" placeholder="e.g. Martin Kleppmann">
+          </div>
+        </div>
+        <div class="book-suggest-field">
+          <label for="suggest-message">Why do you recommend it? <span class="book-suggest-opt">(optional)</span></label>
+          <textarea id="suggest-message" name="message" rows="2" maxlength="1000" placeholder="A short note…"></textarea>
+        </div>
+        <div class="book-suggest-footer">
+          <button type="submit" class="subscribe-submit">Send suggestion</button>
+          <p class="book-suggest-status" data-book-suggestion-status role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </details>
+  </section>
 </div>
 {% endblock content %}

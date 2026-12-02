@@ -528,4 +528,144 @@
       });
     }
   }
+
+  // Admin dashboard: instant content filter tabs & search
+  const adminContentRoot = document.querySelector("[data-admin-content-root]");
+  if (adminContentRoot) {
+    const tabs = Array.from(adminContentRoot.querySelectorAll("[data-content-filter]"));
+    const searchInput = adminContentRoot.querySelector("[data-content-search]");
+    const cards = Array.from(adminContentRoot.querySelectorAll(".admin-entry-card"));
+    const emptyMsg = adminContentRoot.querySelector("[data-content-empty]");
+    let activeFilter = "all";
+
+    const applyFilter = () => {
+      const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const kind = card.getAttribute("data-kind") || "";
+        const status = card.getAttribute("data-status") || "";
+        const hay = card.getAttribute("data-search") || "";
+        const matchTab =
+          activeFilter === "all" ||
+          (activeFilter === "draft" && status === "draft") ||
+          (activeFilter === "post" && kind === "post") ||
+          (activeFilter === "page" && kind === "page");
+        const matchSearch = !q || hay.includes(q);
+        const show = matchTab && matchSearch;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (emptyMsg) emptyMsg.hidden = visible > 0;
+    };
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.getAttribute("data-content-filter") || "all";
+        tabs.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+        applyFilter();
+      });
+    });
+    if (searchInput) {
+      searchInput.addEventListener("input", applyFilter);
+    }
+  }
+
+  // Admin post/page form: live Vietnamese slug preview, description counter, auto-resize body
+  const adminPostForm = document.querySelector("[data-admin-post-form]");
+  if (adminPostForm) {
+    const isNew = adminPostForm.getAttribute("data-is-new") === "1";
+    const prefix = adminPostForm.getAttribute("data-slug-prefix") || "/blog/";
+    const titleInput = adminPostForm.querySelector("[data-title-input]");
+    const slugInput = adminPostForm.querySelector("[data-slug-input]");
+    const slugHint = adminPostForm.querySelector("[data-slug-hint]");
+    const descInput = adminPostForm.querySelector("[data-desc-input]");
+    const descCounter = adminPostForm.querySelector("[data-desc-counter]");
+
+    const slugifyVi = (raw) =>
+      raw
+        .trim()
+        .replace(/[đĐ]/g, "d")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+    const updateSlugHint = () => {
+      if (!slugHint || !titleInput || !slugInput) return;
+      const custom = slugInput.value.trim();
+      const effective = custom ? slugifyVi(custom) : isNew ? slugifyVi(titleInput.value) : "";
+      slugHint.textContent = effective ? `URL: ${prefix}${effective}` : "";
+    };
+
+    if (titleInput && slugInput) {
+      titleInput.addEventListener("input", updateSlugHint);
+      slugInput.addEventListener("input", updateSlugHint);
+      updateSlugHint();
+    }
+
+    if (descInput && descCounter) {
+      const updateCount = () => {
+        const len = descInput.value.trim().length;
+        descCounter.textContent = `${len} / 160`;
+        descCounter.classList.toggle("is-over", len > 160);
+      };
+      descInput.addEventListener("input", updateCount);
+      updateCount();
+    }
+
+    adminPostForm.querySelectorAll("textarea[data-autoresize]").forEach((ta) => {
+      const resize = () => {
+        ta.style.height = "auto";
+        ta.style.height = `${Math.max(ta.scrollHeight, 220)}px`;
+      };
+      ta.addEventListener("input", resize);
+      resize();
+    });
+  }
+
+  // Public /books: book suggestion form -> POST /api/sendSuggestion
+  const suggestForm = document.querySelector("[data-book-suggestion-form]");
+  if (suggestForm) {
+    const statusEl = suggestForm.querySelector("[data-book-suggestion-status]");
+    const submitBtn = suggestForm.querySelector("button[type='submit']");
+    suggestForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(suggestForm);
+      const payload = {
+        title: String(fd.get("title") || "").trim(),
+        author: String(fd.get("author") || "").trim(),
+        message: String(fd.get("message") || "").trim(),
+        website: String(fd.get("website") || ""),
+      };
+      if (submitBtn) submitBtn.disabled = true;
+      if (statusEl) {
+        statusEl.textContent = "Sending…";
+        statusEl.className = "book-suggest-status";
+      }
+      try {
+        const res = await fetch("/api/sendSuggestion", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Could not send suggestion.");
+        }
+        suggestForm.reset();
+        if (statusEl) {
+          statusEl.textContent = "Thanks for the recommendation!";
+          statusEl.className = "book-suggest-status is-ok";
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = err instanceof Error ? err.message : "Could not send suggestion.";
+          statusEl.className = "book-suggest-status is-error";
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
 })();
