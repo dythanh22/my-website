@@ -1,0 +1,402 @@
+{
+  "meta": {
+    "baselineCommit": "51619bb",
+    "frozenClockUtc": "2026-11-06T12:00:00.000Z",
+    "license": "Self-generated synthetic fixtures for internal parity verification (CC0 / no third-party rights required)",
+    "purpose": "Shared canonical fixture set for Next.js M0 baseline HTTP mock and Rust M1-M2 SQLite importer"
+  },
+  "databases": {
+    "blog": "db000000-0000-4000-8000-000000000001",
+    "pages": "db000000-0000-4000-8000-000000000002",
+    "books": "db000000-0000-4000-8000-000000000003",
+    "photos": "db000000-0000-4000-8000-000000000004"
+  },
+  "posts": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "slug": "designing-calm-systems",
+      "title": "Designing Calm Systems",
+      "description": "A structured reference post covering headings, links, captions, wide tables, codeblocks, callouts, and embeds.",
+      "status": "Published",
+      "isFeatured": true,
+      "publishDate": "2026-10-15T10:00:00.000Z",
+      "modifiedDate": "2026-10-20T14:30:00.000Z",
+      "coverImage": "cover-landscape.png",
+      "coverVideo": null,
+      "socialImage": null,
+      "coverIcon": "🧭",
+      "purpose": "Primary rich article exercising all Notion content block types, LCP image framing, wide table mobile scroll, codeblock with/without caption, and reading progress.",
+      "blocks": [
+        {
+          "id": "10000000-0000-4000-8000-000000000101",
+          "type": "paragraph",
+          "richText": [
+            { "text": "Calm systems favor predictable defaults and clear boundaries. Read the " },
+            { "text": "about page", "href": "/about" },
+            { "text": " or inspect a long external URL like " },
+            {
+              "text": "https://example.com/documentation/architecture/very-long-unbroken-segment-to-verify-overflow-wrap-anywhere-on-narrow-mobile-viewports",
+              "href": "https://example.com/documentation/architecture/very-long-unbroken-segment-to-verify-overflow-wrap-anywhere-on-narrow-mobile-viewports"
+            },
+            { "text": " without causing horizontal page overflow." }
+          ]
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000102",
+          "type": "heading_2",
+          "text": "Visual Rhythm & Media Framing"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000103",
+          "type": "image",
+          "media": "inline-photo.png",
+          "width": 800,
+          "height": 500,
+          "caption": "Figure 1: Deterministic 800x500 landscape fixture image with explicit aspect ratio."
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000104",
+          "type": "callout",
+          "emoji": "💡",
+          "text": "Callout block: Verify icon alignment, subtle contrast in light and dark modes, and readable spacing on 390px viewports."
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000105",
+          "type": "heading_3",
+          "text": "Code Blocks With and Without Captions"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000106",
+          "type": "code",
+          "language": "typescript",
+          "caption": "rate-limit.ts",
+          "code": "export function isAllowed(count: number, max: number): boolean {\n  return count < max;\n}"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000107",
+          "type": "code",
+          "language": "bash",
+          "caption": "",
+          "code": "cargo test --locked\ncargo clippy --all-targets --locked -- -D warnings"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000108",
+          "type": "heading_2",
+          "text": "Wide Comparison Table"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000109",
+          "type": "table",
+          "hasColumnHeader": true,
+          "rows": [
+            ["Milestone", "Primary Surface", "Storage Layer", "Verification Gate", "Target Viewport", "Notes"],
+            ["M0", "Next.js 51619bb Baseline", "Mock HTTP Preload", "Repeatability Check", "390 / 768 / 1440", "Frozen clock 2026-11-06"],
+            ["M1", "Reading Routes & Layout", "SQLite + /media", "Zero axe-core A/AA", "390 / 768 / 1440", "Full no-JS readability"],
+            ["M2", "Catalogs, Proxies & Feeds", "SQLite Atomic Publish", "XML & PNG Valid", "390 / 768 / 1440", "Dual photo ordering"]
+          ]
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000110",
+          "type": "video",
+          "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          "caption": "Embedded video block to check 16:9 framing and CSP Report-Only directives."
+        }
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "slug": "building-with-video-covers",
+      "title": "Building With Video Covers",
+      "description": null,
+      "status": "Published",
+      "isFeatured": false,
+      "publishDate": "2026-10-10T09:00:00.000Z",
+      "modifiedDate": "2026-10-10T09:00:00.000Z",
+      "coverImage": null,
+      "coverVideo": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "socialImage": null,
+      "coverIcon": null,
+      "purpose": "Tests 16:9 YouTube cover video and automatic 160-character fallback description trimming from first paragraph.",
+      "blocks": [
+        {
+          "id": "10000000-0000-4000-8000-000000000201",
+          "type": "paragraph",
+          "richText": [
+            {
+              "text": "When an article omits an explicit description property, metadata generation trims the opening paragraph cleanly at a word or sentence boundary under one hundred sixty characters so search snippets and OpenGraph cards remain tidy."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "slug": "notes-on-typography-alpha",
+      "title": "Notes on Typography & Hierarchy",
+      "description": "Examining Sora headings paired with IBM Plex Sans body text.",
+      "status": "Published",
+      "isFeatured": false,
+      "publishDate": "2026-09-01T08:00:00.000Z",
+      "modifiedDate": "2026-09-02T08:00:00.000Z",
+      "coverImage": null,
+      "coverVideo": null,
+      "socialImage": null,
+      "coverIcon": null,
+      "purpose": "Tests same-date tie-breaking and XML special character escaping (&) in RSS/Sitemap/OG.",
+      "blocks": [
+        {
+          "id": "10000000-0000-4000-8000-000000000301",
+          "type": "paragraph",
+          "richText": [
+            { "text": "Typography sets the reading cadence before a single paragraph is finished." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "slug": "notes-on-typography-beta",
+      "title": "Notes on Spacing Tokens",
+      "description": "Fourth published post to confirm Home caps at 3 latest posts while /blog lists all 4.",
+      "status": "Published",
+      "isFeatured": false,
+      "publishDate": "2026-09-01T08:00:00.000Z",
+      "modifiedDate": "2026-09-01T08:00:00.000Z",
+      "coverImage": null,
+      "coverVideo": null,
+      "socialImage": null,
+      "coverIcon": null,
+      "purpose": "4th published post verifying Home limit (3) vs /blog full list (4) and same-date deterministic ordering.",
+      "blocks": [
+        {
+          "id": "10000000-0000-4000-8000-000000000401",
+          "type": "paragraph",
+          "richText": [
+            { "text": "Consistent spacing scales keep cards and prose aligned across breakpoints." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "slug": "unpublished-draft-notes",
+      "title": "Unpublished Draft Notes",
+      "description": "Draft article that must never appear on Home, /blog, /rss.xml, or /sitemap.xml.",
+      "status": "Draft",
+      "isFeatured": false,
+      "publishDate": "2026-10-25T12:00:00.000Z",
+      "modifiedDate": "2026-10-25T12:00:00.000Z",
+      "coverImage": null,
+      "coverVideo": null,
+      "socialImage": null,
+      "coverIcon": null,
+      "purpose": "Tests Draft exclusion from listings/feeds and Section 1.2 intentional divergence (Next 200 vs Rust 404 on direct URL and OG).",
+      "blocks": [
+        {
+          "id": "10000000-0000-4000-8000-000000000501",
+          "type": "paragraph",
+          "richText": [
+            { "text": "This draft content is strictly for baseline verification of unpublished visibility rules." }
+          ]
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "slug": "privacy",
+      "title": "Privacy",
+      "description": "How data and analytics are handled on this website.",
+      "isPublished": true,
+      "showNavigation": false,
+      "purpose": "Published standalone page matching hardcoded /privacy links in Footer and Mobile Drawer.",
+      "blocks": [
+        {
+          "id": "20000000-0000-4000-8000-000000000101",
+          "type": "paragraph",
+          "richText": [
+            { "text": "This reference privacy page verifies standalone /{slug} rendering, metadata, and sitemap inclusion." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "slug": "draft-secret-page",
+      "title": "Draft Secret Page",
+      "description": "Unpublished standalone page that must return 404 everywhere.",
+      "isPublished": false,
+      "showNavigation": false,
+      "purpose": "Tests 404 on unpublished standalone page in both Next.js and Rust.",
+      "blocks": [
+        {
+          "id": "20000000-0000-4000-8000-000000000201",
+          "type": "paragraph",
+          "richText": [
+            { "text": "Should not be publicly accessible." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000003",
+      "slug": "about",
+      "title": "Colliding About Page",
+      "description": "Dynamic page colliding with static /about route.",
+      "isPublished": true,
+      "showNavigation": false,
+      "purpose": "Tests static route precedence (/about must render static AboutPage, not this Notion page, and sitemap must not duplicate /about).",
+      "blocks": [
+        {
+          "id": "20000000-0000-4000-8000-000000000301",
+          "type": "paragraph",
+          "richText": [
+            { "text": "COLLISION_MARKER_SHOULD_NOT_RENDER_ON_ABOUT" }
+          ]
+        }
+      ]
+    }
+  ],
+  "books": [
+    {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "title": "The Design of Everyday Things",
+      "author": "Don Norman",
+      "rating": 5,
+      "favorite": true,
+      "read": true,
+      "dateRead": "2026-08-15",
+      "coverMedia": "book-cover.png",
+      "purpose": "Read + favorite book with valid cover and date."
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000002",
+      "title": "Undated Reference Manual",
+      "author": "A. Author",
+      "rating": 4,
+      "favorite": false,
+      "read": true,
+      "dateRead": null,
+      "coverMedia": null,
+      "purpose": "Read book missing dateRead (sorts last) and missing cover (fallback icon)."
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000003",
+      "title": "Favorite Unread Essay",
+      "author": "B. Writer",
+      "rating": 5,
+      "favorite": true,
+      "read": false,
+      "dateRead": "2026-09-20",
+      "coverMedia": "book-cover.png",
+      "purpose": "Tests asymmetric filter: appears in Favorites tab even though read=false."
+    }
+  ],
+  "tools": [
+    {
+      "recordId": "rec00000000000001",
+      "fileId": "att00000000000001",
+      "id": 40,
+      "name": "Raycast Reference",
+      "description": "Fast launcher for macOS workflows.",
+      "platform": "Mac",
+      "link": "https://example.com/tools/raycast",
+      "affiliate": false,
+      "iconMedia": "tool-icon.png"
+    },
+    {
+      "recordId": "rec00000000000002",
+      "fileId": "att00000000000002",
+      "id": 30,
+      "name": "Pocket Notes Android",
+      "description": "Tests Android platform mapping into iOS tab.",
+      "platform": "Android",
+      "link": "https://example.com/tools/pocket-notes",
+      "affiliate": true,
+      "iconMedia": "tool-icon.png"
+    },
+    {
+      "recordId": "rec00000000000003",
+      "fileId": "att00000000000003",
+      "id": 20,
+      "name": "Reader Extension Chrome",
+      "description": "Tests Chrome platform mapping into Safari tab.",
+      "platform": "Chrome",
+      "link": "https://example.com/tools/reader-ext",
+      "affiliate": false,
+      "iconMedia": "tool-icon.png"
+    },
+    {
+      "recordId": "rec00000000000004",
+      "fileId": "att00000000000004",
+      "id": 10,
+      "name": "Color Contrast Web",
+      "description": "Web-based WCAG contrast checker.",
+      "platform": "Web",
+      "link": "https://example.com/tools/contrast",
+      "affiliate": false,
+      "iconMedia": "tool-icon.png"
+    }
+  ],
+  "bookmarks": [
+    {
+      "_id": 900001,
+      "title": "Modern CSS Layout Patterns",
+      "excerpt": "Practical techniques for responsive layouts without JavaScript.",
+      "link": "https://example.com/bookmarks/css-layout",
+      "type": "article",
+      "coverMedia": "bookmark-cover.png",
+      "created": "2026-10-18T12:00:00.000Z",
+      "important": true
+    },
+    {
+      "_id": 900002,
+      "title": "SQLite WAL Mode Internals",
+      "excerpt": "How write-ahead logging improves concurrent reads.",
+      "link": "https://example.com/bookmarks/sqlite-wal",
+      "type": "article",
+      "coverMedia": "bookmark-cover.png",
+      "created": "2026-09-12T08:30:00.000Z",
+      "important": true
+    }
+  ],
+  "photos": [
+    {
+      "id": "40000000-0000-4000-8000-000000000001",
+      "trip": "Kyoto Autumn",
+      "media": "inline-photo.png",
+      "width": 800,
+      "height": 500,
+      "caption": "Morning light at the bridge",
+      "date": "2026-10-05"
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000002",
+      "trip": "Kyoto Autumn",
+      "media": "portrait-photo.png",
+      "width": 600,
+      "height": 900,
+      "caption": "Lantern alley vertical frame",
+      "date": "2026-10-01"
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000003",
+      "trip": "Kyoto Autumn",
+      "media": "cover-landscape.png",
+      "width": 1200,
+      "height": 675,
+      "caption": "Undated memory (sorts last inside trip)",
+      "date": null
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000004",
+      "trip": "Alps Hike",
+      "media": "cover-landscape.png",
+      "width": 1200,
+      "height": 675,
+      "caption": "Summit ridge panorama",
+      "date": "2026-07-14"
+    }
+  ]
+}
